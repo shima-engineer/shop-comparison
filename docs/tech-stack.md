@@ -20,5 +20,36 @@
 | T8 | テスト・開発環境 | 低 | Vitest、React Testing Library、Playwright、パッケージマネージャー、Linter/Formatter |
 | T9 | 運用コスト試算 | — | T1〜T7の結果から算出 |
 
+## T1. 飲食店検索API 🔬（技術検証中）
+- 検証方法 ✅: ユーザーのPCで `spikes/hotpepper/check.mjs` を実行し、結果をもとに判断する（APIキーはこの作業環境に渡さない）。
+
+## T2. ホスティング・DB 🟡（合意待ち）
+
+### ホスティング
+| 候補 | 費用 | 評価 |
+|---|---|---|
+| **Vercel Hobby（推奨）** | 0円。関数実行100万回/月、関数最大300秒、Cron（1日1回まで・指定時刻の1時間内で起動）[T-R3][T-R4] | Next.jsの開発元で設定がほぼ不要。**利用規約上、個人・非商用に限る**[T-R5]。本サービスは収益なしのポートフォリオのため該当。将来アフィリエイトを導入する場合はPro（有料）への移行が必要 |
+| Cloudflare Workers / Netlify | 無料枠あり | Next.jsの全機能を使うには追加設定が必要で、学習コストに見合わない |
+
+### データベース（PostgreSQL）
+| 候補 | 無料枠 | 低アクセス時の挙動 | 評価 |
+|---|---|---|---|
+| Supabase Free | 500MB／プロジェクト、2プロジェクト [T-R1] | **1週間アクセスが少ないとプロジェクトが一時停止し、ダッシュボードから手動で再開が必要** [T-R2] | 経験あり。ただし本サービスは利用頻度が低く（要件12章）、停止中に参加者がURLを開くと使えない |
+| **Neon Free（推奨）** | 1GB／プロジェクト、100 CU時間/月（0.25CUで約400時間）[T-R6] | 5分無操作で休止し、**次のアクセスで数百ミリ秒で自動復帰** [T-R6] | 素のPostgreSQLで、Prismaからの使い方はSupabaseと同じ。認証・ストレージ等のSupabase固有機能は本サービスで使わない |
+
+- 想定データ量: 投票ページ1件あたり数KB（店舗ID・回答のみ）。90日で削除するため、1GBに対して十分小さい（🟡 試算はT9）。
+
+### 90日削除の定期実行
+- Vercel Cron（1日1回）からNext.jsのAPIを呼び、期限切れの投票データを削除する。呼び出しは秘密の値（`CRON_SECRET`）で保護する [T-R3]。
+- 期限切れの判定は表示時にも行うため、削除が数時間遅れても仕様（SP9）を満たす。
+
 ## 未決定事項
 （議論に応じて追記）
+
+## 参考資料（確認日: 2026-12-01）
+- [T-R1] Supabase Pricing https://supabase.com/pricing ／ Billing https://supabase.com/docs/guides/platform/billing-on-supabase
+- [T-R2] Supabase「Do Supabase projects pause when they're inactive?」 https://supabase.com/kb/faqs/platform/free-project-pausing
+- [T-R3] Vercel Cron Jobs Usage & Pricing https://vercel.com/docs/cron-jobs/usage-and-pricing ／ Managing Cron Jobs https://vercel.com/docs/cron-jobs/manage-cron-jobs
+- [T-R4] Vercel Limits https://vercel.com/docs/limits ／ Hobby Plan https://vercel.com/docs/plans/hobby
+- [T-R5] Vercel Terms of Service https://vercel.com/legal/terms ／ Fair use guidelines https://vercel.com/docs/limits/fair-use-guidelines
+- [T-R6] Neon Free plan limits https://neon.com/faqs/free-plan-limits-and-quotas ／ Pricing https://neon.com/pricing
