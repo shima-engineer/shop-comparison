@@ -1,6 +1,6 @@
 # 飲食店検索・比較・投票サービス DB設計書
 
-- ステータス: **最終レビュー待ち**
+- ステータス: **承認済み（2026-12-01 DB設計完了）**
 - 前提文書（いずれも承認済み）: [requirements.md](./requirements.md) / [specifications.md](./specifications.md) / [tech-stack.md](./tech-stack.md) / [architecture.md](./architecture.md)（8章: データの種類・整合性の要求）/ [README](../README.md)
 - DB: PostgreSQL（本番 Neon／開発・テスト Docker）、ORM: Prisma
 - 凡例: ✅ 決定 / 🟡 提案（未合意） / ❓ 未決定 / ⚠ 設計上の制約
@@ -329,4 +329,4 @@ erDiagram
 - [x] 既存の成果物との矛盾がない（`poll_decisions` の追加は承認済みで基本設計書に注記）
 - [x] 実装に影響する重大な未決定事項が解消されている
 - [x] docs/database.md が作成されている
-- [ ] ユーザーがDB設計書をレビューし、承認している
+- [x] ユーザーがDB設計書をレビューし、承認している（2026-12-01）
