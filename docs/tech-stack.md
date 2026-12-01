@@ -76,7 +76,7 @@
 - Vercel Cron（1日1回）からNext.jsのAPIを呼び、期限切れの投票データを削除する。呼び出しは秘密の値（`CRON_SECRET`）で保護する [T-R3]。
 - 期限切れの判定は表示時にも行うため、削除が数時間遅れても仕様（SP9）を満たす。
 
-## T3. ログイン不要の識別・権限 🟡（合意待ち）
+## T3. ログイン不要の識別・権限 ✅
 
 ライブラリ・外部認証サービスは使わず、Node.js標準の `crypto` とDBで実現する。
 
@@ -84,17 +84,17 @@
 |---|---|
 | 投票ID（参加者用URL） | `crypto.randomBytes(16)` をbase64url化（128bit、22文字） |
 | 管理トークン（管理URL） | `crypto.randomBytes(32)` をbase64url化（256bit）。**DBにはSHA-256ハッシュのみ保存**し、照合は定数時間比較。DBが漏えいしても管理URLは復元できない |
-| 回答者トークン | `crypto.randomBytes(32)`。DBにはハッシュのみ保存。🟡 ブラウザ側は **HttpOnly Cookie**（`Secure`、`SameSite=Lax`、`Path=/p/{投票ID}`、有効期限90日）に保存 |
+| 回答者トークン | `crypto.randomBytes(32)`。DBにはハッシュのみ保存。ブラウザ側は **HttpOnly Cookie**（`Secure`、`SameSite=Lax`、`Path=/p/{投票ID}`、有効期限90日）に保存 |
 | ニックネーム重複 | DBの一意制約（投票ID＋正規化したニックネーム） |
 | 権限判定 | すべてサーバー側で行う。集計・回答者名・締切・決定は管理トークンが一致した場合のみ処理・返却。参加者向けの処理は票数・回答者名を返さない（AC4-4・AC6-5） |
-| 作成の連続実行制限 | 🟡 DBに「IPアドレスのハッシュ＋作成時刻」を記録し、同一IPから1時間に20件を超える作成を拒否。外部サービスは使わない |
+| 作成の連続実行制限 | DBに「IPアドレスのハッシュ＋作成時刻」を記録し、同一IPから1時間に20件を超える作成を拒否。外部サービスは使わない |
 | 回答数上限 | 1投票30件をサーバー側で判定 |
 | CSRF対策 | 更新操作はNext.jsのServer Actions（送信元Originの検証が組み込み）で実装（T6） |
 | 端末内の保存 | 作成完了画面の維持（SC-03）＝`sessionStorage`、最近作った投票（S）・入力途中の内容・候補の選択＝`localStorage` |
 
 - LINE内ブラウザ: Cookie・`localStorage`ともLINE内で保持されるが、Safari／Chromeとは共有されない前提（要件10.1）。開発初期に実機確認する。
 
-## T4. LINE共有・クリップボード 🟡（合意待ち）
+## T4. LINE共有・クリップボード ✅
 
 ライブラリは使わず、ブラウザ標準機能で実装する。
 
@@ -107,6 +107,59 @@
 
 - 🔬 開発初期の実機確認: iOS／AndroidのLINE内ブラウザ・Safari・Chromeで、①コピー、②LINEで送る、③文字数の多い本文（1,000文字）の送信。
 
+## T5. フロントエンド 🟡（合意待ち）
+
+| 分類 | 採用 | 用途・理由 |
+|---|---|---|
+| 言語 | TypeScript | 経験あり。型でAPIレスポンス（文字列で返る数値など）の扱いを安全にする |
+| フレームワーク | Next.js（App Router） | 経験あり。画面とサーバー処理（APIキーを隠したAPI呼び出し）を1つで書ける。Vercelと相性が最良 |
+| スタイリング | Tailwind CSS | 経験あり。スマホ1カラムの画面をすばやく作れる |
+| UIコンポーネント | shadcn/ui | 経験あり。必要な部品だけをコピーして使う方式で、M-01（Sheet）・M-02（AlertDialog）・トースト（Sonner）・Skeleton等が揃う |
+| フォーム管理 | React Hook Form | 経験あり。SP6の「未入力項目へスクロールしてエラー表示」を簡潔に書ける |
+| バリデーション | Zod | 経験あり。同じスキーマを画面とサーバーの両方で使い、検証漏れを防ぐ |
+| 状態管理 | **ライブラリなし**（Reactの状態＋`localStorage`/`sessionStorage`） | 画面間で共有する状態は候補の選択程度で、専用ライブラリは過剰 |
+| データ取得 | **ライブラリなし**（Server Components／Server Actions） | 自動更新しない仕様（SP7）のため、TanStack Query等のキャッシュ機構は不要 |
+
+- 外部APIの店舗情報はNext.jsのデータキャッシュに保存しない（`no-store`）。規約の「複製保存」の禁止（要件9.4）に配慮するため。マスタ（エリア・ジャンル・予算）は🟡 最大24時間キャッシュする。
+
+## T6. バックエンド・DBアクセス 🟡（合意待ち）
+
+| 分類 | 採用 | 用途・理由 |
+|---|---|---|
+| 実行環境 | Next.jsのサーバー処理（**Node.jsランタイム**、Vercel Functions） | `crypto`・Prismaを制限なく使える。Edgeランタイムは使わない |
+| API実装方式 | **Server Actions**（検索・作成・投票・締切・決定）＋ **Route Handler**（90日削除のCron用1本のみ） | 独自のREST APIを設計する必要がなく、CSRF対策も組み込み（T3） |
+| データベース | PostgreSQL（Neon） | T2 |
+| ORM | **Prisma**＋Neonアダプター（`@prisma/adapter-neon`）[T-R8] | 経験あり。型安全・マイグレーション管理。サーバーレス環境向けの公式アダプターがある |
+| ローカル・テスト用DB | Docker の PostgreSQL | 無料枠（Neonの計算時間）を開発・テストで消費しない。Prismaのアダプターを環境変数で切り替える |
+
+不採用: Drizzle ORM（学習コストに見合う利点がない）、Supabaseクライアント（T2でNeonを採用）、tRPC／GraphQL（Server Actionsで足りる）。
+
+## T7. 運用（環境変数・ログ・CI/CD） 🟡（合意待ち）
+
+| 分類 | 採用 | 備考 |
+|---|---|---|
+| 環境変数・秘密情報 | Vercelの環境変数（本番・プレビュー）、ローカルは `.env.local`（Git管理外） | `HOTPEPPER_API_KEY`、`DATABASE_URL`、`CRON_SECRET`、IPハッシュ用の秘密値。リポジトリには `.env.example`（値なし）のみ |
+| ログ | Vercelの実行ログ | 🟡 エラー監視サービス（Sentry等）はMVPでは使わない（下記で相談） |
+| 利用計測 | 自前のDBテーブル（作成・回答・決定の件数と日時） | 機能仕様SP9。外部の解析サービスは使わない |
+| CI | GitHub Actions: Lint・型チェック・単体/コンポーネントテスト・ビルド（push時）、E2E（PR時） | |
+| CD | VercelのGit連携（ブランチごとのプレビュー、mainへのマージで本番） | |
+
+## T8. テスト・開発環境 🟡（合意待ち）
+
+| 分類 | 採用 | 対象 |
+|---|---|---|
+| 単体テスト | Vitest | 夜営業判定、行けない人数、並び替え、バリデーション、共有文生成 |
+| コンポーネントテスト | Vitest＋React Testing Library | 店舗カードの「未確認」表示、投票フォームのエラー表示 |
+| 結合テスト | Vitest＋Docker PostgreSQL | Server Actionsの権限判定（AC4-4・AC6-5・AC7-8）、重複ニックネーム、回答上限 |
+| E2Eテスト | Playwright | 幹事・参加者の主要フロー。ホットペッパーAPIはテスト用の固定データに差し替える |
+| パッケージ管理 | 🟡 pnpm | |
+| Linter／Formatter | ESLint＋Prettier | 経験のある組み合わせ |
+| Node.js | 🟡 24系（LTS） | |
+
+## 採用バージョンの方針 🟡
+- 開発開始時点の**最新の安定版（LTS）**を採用し、ロックファイルで固定する。Next.jsは16.4系（2026-11時点のActive LTS）[T-R7]、Prismaは開発開始時の最新安定版（Neonアダプターの公式手順に従う）[T-R8]。
+- セキュリティ修正（パッチ版）は随時適用する。メジャーバージョンの更新はMVP公開後に検討する。
+
 ## 未決定事項
 （議論に応じて追記）
 
@@ -116,4 +169,6 @@
 - [T-R3] Vercel Cron Jobs Usage & Pricing https://vercel.com/docs/cron-jobs/usage-and-pricing ／ Managing Cron Jobs https://vercel.com/docs/cron-jobs/manage-cron-jobs
 - [T-R4] Vercel Limits https://vercel.com/docs/limits ／ Hobby Plan https://vercel.com/docs/plans/hobby
 - [T-R5] Vercel Terms of Service https://vercel.com/legal/terms ／ Fair use guidelines https://vercel.com/docs/limits/fair-use-guidelines
+- [T-R7] Next.js Blog（16.4、November 2026 Security Release） https://nextjs.org/blog/next-16-4 , https://nextjs.org/blog/november-2026-security-release
+- [T-R8] Prisma「PostgreSQL with Prisma ORM: Neon」 https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/postgresql
 - [T-R6] Neon Free plan limits https://neon.com/faqs/free-plan-limits-and-quotas ／ Pricing https://neon.com/pricing
