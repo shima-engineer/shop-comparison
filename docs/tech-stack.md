@@ -1,6 +1,6 @@
 # 飲食店検索・比較・投票サービス 技術選定書
 
-- ステータス: **最終レビュー待ち**
+- ステータス: **承認済み（2026-12-01 技術選定完了）**
 - 前提文書: [requirements.md](./requirements.md) / [specifications.md](./specifications.md) / [screen-design.md](./screen-design.md) / [wireframes/](./wireframes/)（いずれも承認済み）
 - 凡例: ✅ 決定 / 🟡 提案（未合意） / ❓ 未決定 / 🔬 技術検証待ち
 
@@ -249,7 +249,7 @@
 - [x] 1ヶ月以内に開発できる技術構成になっている（経験のある技術が中心、新規はNeonのみ）
 - [x] 開発を妨げる重大な技術的課題が解消されている
 - [x] docs/tech-stack.md が作成されている
-- [ ] ユーザーが技術選定書をレビューし、承認している
+- [x] ユーザーが技術選定書をレビューし、承認している（2026-12-01）
 
 ## 参考資料（確認日: 2026-12-01）
 - [T-R1] Supabase Pricing https://supabase.com/pricing ／ Billing https://supabase.com/docs/guides/platform/billing-on-supabase
