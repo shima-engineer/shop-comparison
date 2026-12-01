@@ -1,6 +1,6 @@
 # 飲食店検索・比較・投票サービス 基本設計書
 
-- ステータス: **最終レビュー待ち**
+- ステータス: **承認済み（2026-12-01 基本設計完了）**
 - 前提文書（いずれも承認済み）: [requirements.md](./requirements.md) / [specifications.md](./specifications.md) / [screen-design.md](./screen-design.md) / [wireframes/](./wireframes/) / [tech-stack.md](./tech-stack.md) / [README（ログイン不要の仕組み）](../README.md)
 - 既存文書と重複する内容は参照先のみ記載する。
 - 凡例: ✅ 決定 / 🟡 提案（未合意） / ❓ 未決定 / ⚠ 設計上の制約
@@ -449,7 +449,7 @@ sequenceDiagram
 |---|---|---|---|
 | ローカル | `pnpm dev` | Docker PostgreSQL | 固定データ（必要時のみ実API） |
 | CI | GitHub Actions | PostgreSQLサービスコンテナ | 固定データ |
-| プレビュー | Vercel Preview（PRごと） | 🟡 Neonの開発用ブランチ（全プレビューで共用） | 実API |
+| プレビュー | Vercel Preview（PRごと） | Neonの開発用ブランチ（全プレビューで共用） | 実API |
 | 本番 | Vercel Production（mainブランチ） | Neonの本番ブランチ | 実API |
 
 ### 13.2 環境変数（値はVercel・`.env.local`・GitHub Secretsにのみ保存）
@@ -491,7 +491,6 @@ sequenceDiagram
 
 | 項目 | 決定タイミング |
 |---|---|
-| プレビュー環境のDB（🟡 Neonの開発用ブランチを共用する案） | 本書の承認時 |
 | 各ライブラリの正確なバージョン | 開発環境構築時 |
 | リポジトリのブランチ運用（現在の既定ブランチは要件定義用の作業ブランチ。開発開始時に `main` を作成し既定にする） | 開発開始時 |
 | テーブル・カラム・インデックスの詳細 | DB設計 |
@@ -520,4 +519,4 @@ sequenceDiagram
 - [x] 既存の成果物との矛盾がない（回答者名の並び順のみ仕様変更し、関連文書に反映済み）
 - [x] 後続工程に影響する重大な未決定事項が解消されている
 - [x] docs/architecture.md が作成されている
-- [ ] ユーザーが基本設計書をレビューし、承認している
+- [x] ユーザーが基本設計書をレビューし、承認している（2026-12-01）
