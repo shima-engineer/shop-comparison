@@ -1,0 +1,64 @@
+/* ワイヤーフレーム用の共通スタイル（白黒・装飾なし。配色・フォント・余白はビジュアルデザインで決める） */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;font-size:14px;line-height:1.5;color:#222;background:#ddd}
+.frame{max-width:390px;min-height:100vh;margin:0 auto;background:#fff;position:relative}
+.wf-label{background:#222;color:#fff;font-size:11px;padding:4px 8px}
+header.app{border-bottom:1px solid #999;padding:10px 12px;font-weight:bold}
+.admin-band{background:#444;color:#fff;font-size:12px;padding:6px 12px;text-align:center}
+main{padding:12px}
+section{border:1px dashed #aaa;padding:10px;margin-bottom:12px;position:relative}
+section>.tag{position:absolute;top:-9px;right:6px;background:#fff;font-size:10px;color:#777;padding:0 4px}
+h1{font-size:18px;margin-bottom:6px}
+h2{font-size:15px;margin-bottom:8px}
+p.note,.note{font-size:12px;color:#666}
+.btn{display:block;width:100%;border:2px solid #222;background:#fff;padding:10px;text-align:center;font-weight:bold;border-radius:6px;margin-top:8px}
+.btn.primary{background:#222;color:#fff}
+.btn.sub{border-width:1px;font-weight:normal}
+.btn.disabled{border-color:#bbb;color:#bbb;background:#f3f3f3}
+.btn.danger{border-style:dashed}
+.row{display:flex;gap:8px;align-items:center}
+.row>.btn{margin-top:0}
+.grow{flex:1}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:3px}
+.req{font-size:10px;border:1px solid #222;padding:0 3px;margin-left:4px}
+.input{border:1px solid #888;border-radius:4px;padding:8px;color:#999;background:#fff}
+.input.filled{color:#222}
+textarea.input{width:100%;min-height:150px;font:inherit;font-size:12px;color:#222;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #888;border-radius:14px;padding:3px 10px;font-size:12px}
+.chip.on{background:#222;color:#fff;border-color:#222}
+.chip.off{color:#bbb;border-color:#ccc}
+.card{border:1px solid #888;border-radius:6px;padding:8px;margin-bottom:10px;background:#fff}
+.card.selected{border:3px solid #222}
+.card .top{display:flex;gap:8px}
+.ph{width:84px;height:84px;background:#ccc;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:#666}
+.ph.wide{width:100%;height:60px}
+.card .name{font-weight:bold}
+.meta{font-size:12px;color:#444}
+.attrs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.attr{font-size:11px;border:1px solid #999;padding:1px 6px;border-radius:3px}
+.attr.unk{border-style:dashed;color:#777}
+.vacancy{font-size:11px;margin-top:6px;border:1px dashed #777;padding:3px 6px}
+.detail-toggle{font-size:12px;text-decoration:underline;margin-top:6px;display:inline-block}
+.details{font-size:12px;border-top:1px dotted #999;margin-top:6px;padding-top:6px}
+.link{text-decoration:underline}
+.bottom-bar{position:sticky;bottom:0;width:100%;background:#fff;border-top:2px solid #222;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.bottom-bar .btn{margin-top:4px}
+.summary{background:#f3f3f3;padding:8px;font-size:12px}
+.badge{display:inline-block;border:1px solid #222;font-size:11px;padding:0 6px;border-radius:3px}
+.warn{border:2px solid #222;padding:8px;font-size:12px;margin-bottom:10px}
+.err{border:2px dashed #222;padding:10px;font-size:13px}
+.radio{display:inline-block;width:14px;height:14px;border:2px solid #222;border-radius:50%;vertical-align:middle;margin-right:4px}
+.radio.on{background:#222}
+.check{display:inline-block;width:14px;height:14px;border:2px solid #222;vertical-align:middle;margin-right:6px}
+.check.on{background:#222}
+.list-row{border-bottom:1px solid #ddd;padding:8px 0;font-size:13px}
+.votes{font-size:20px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:390px;background:#fff;border-radius:12px 12px 0 0;padding:12px;max-height:80vh;overflow:auto}
+.dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;max-width:340px;background:#fff;border-radius:8px;padding:16px}
+.skel{background:#e6e6e6;height:12px;margin:6px 0;border-radius:3px}
+.toast{background:#222;color:#fff;font-size:13px;padding:8px 12px;border-radius:20px;display:inline-block}
+footer{border-top:1px solid #999;padding:12px;font-size:11px;color:#555;text-align:center}
+.ann{font-size:10px;color:#777;font-style:italic}
