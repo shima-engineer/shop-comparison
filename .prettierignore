@@ -3,6 +3,8 @@ pnpm-lock.yaml
 coverage/
 test-results/
 playwright-report/
+src/server/generated/
+prisma/migrations/
 # 設計書・ルール文書は手で整形しているため対象外
 docs/
 README.md

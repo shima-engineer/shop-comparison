@@ -24,9 +24,12 @@
 | `pnpm lint` / `pnpm format` / `pnpm format:check` | ESLint／Prettierで整形／整形の確認 |
 | `pnpm typecheck` | ルートの型を生成して型チェック（`next typegen && tsc --noEmit`） |
 | `pnpm test` / `pnpm test:watch` | Vitest（単体・コンポーネント） |
+| `pnpm test:integration` | Vitest（結合。テスト用DB `shop_test` を毎回空にする。`INTEGRATION_DATABASE_URL` で接続先を変更可） |
+| `pnpm db:migrate` / `pnpm db:deploy` / `pnpm db:generate` | マイグレーションの作成・適用（開発）／適用のみ／Prismaクライアントの生成 |
+| `docker compose up -d` | ローカルのPostgreSQL（`shop`・`shop_test`）を起動 |
 | `pnpm test:e2e` | Playwright（`tests/e2e/`、スマホ表示）。手元のブラウザの版が合わない場合は `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` で実行ファイルを指定 |
 
-完了報告の前に `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` を実行する（画面を変えた場合は `pnpm test:e2e` も）。
+完了報告の前に `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` を実行する（DBを扱った場合は `pnpm test:integration`、画面を変えた場合は `pnpm test:e2e` も）。
 
 ## 2. 開発方針
 - 設計書が正。仕様・設計を独自に変更・拡張しない。設計書にないものを作らない。
