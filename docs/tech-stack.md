@@ -182,6 +182,26 @@
 - 開発開始時点の**最新の安定版（LTS）**を採用し、ロックファイルで固定する。Next.jsは16.4系（2026-11時点のActive LTS）[T-R7]、Prismaは開発開始時の最新安定版（Neonアダプターの公式手順に従う）[T-R8]。
 - セキュリティ修正（パッチ版）は随時適用する。メジャーバージョンの更新はMVP公開後に検討する。
 
+## 採用バージョン（2026-12-02 #1 開発環境の構築で確定）
+
+| 分類 | パッケージ | バージョン |
+|---|---|---|
+| 実行環境 | Node.js（`.nvmrc`・`engines`）／pnpm（`packageManager`） | 24系／10.28.0 |
+| フレームワーク | next／react・react-dom | 16.4.6／19.3.0 |
+| 言語 | typescript | 5.9.3（create-next-appの指定。7系はNext.js 16.4での正式対応を確認できないため見送り） |
+| スタイル | tailwindcss・@tailwindcss/turbopack／tw-animate-css | 4.3.3／1.4.0 |
+| UI（shadcn/ui の初期化で導入） | shadcn（スタイル `radix-nova`）／radix-ui／lucide-react／class-variance-authority／cn | 4.23.1／1.8.1／1.85.0／0.7.1／0.5.2 |
+| バリデーション | zod | 4.6.7 |
+| サーバー専用の保護 | server-only | 0.0.1 |
+| Lint・整形 | eslint・eslint-config-next／eslint-config-prettier／prettier・prettier-plugin-tailwindcss | 9.39.5・16.4.6／10.1.9／3.10.1・0.8.1 |
+| テスト | vitest・@vitejs/plugin-react・jsdom | 5.1.2・6.3.0・31.0.1 |
+| テスト | @testing-library/react・dom・jest-dom・user-event | 16.3.3・10.4.2・8.0.0・14.6.14 |
+| E2E | @playwright/test | 1.65.2 |
+| 型定義 | @types/node・@types/react・@types/react-dom | 24.19.4・19.3.3・19.3.0 |
+
+- 以降のタスクで導入するもの（React Hook Form、Prisma 等）は、導入したタスクで本表に追記する。
+- Next.js 16.4の初期設定である `cacheComponents: true` を維持する（データ取得は既定で動的。マスタのみ `use cache` でキャッシュする方針と整合）。
+
 ## 採用技術一覧（まとめ）
 
 | 分類 | 採用技術 |
@@ -250,7 +270,7 @@
 
 | 項目 | 決定タイミング |
 |---|---|
-| 各ライブラリの正確なバージョン（Prismaのメジャー版を含む） | 開発環境構築時（方針: 最新安定版を固定） |
+| Prismaのメジャー版 | #3 DB基盤で決定（方針: 最新安定版を固定） |
 | LINE内ブラウザの実機確認（TR4） | 開発初期 |
 
 ## 完了条件

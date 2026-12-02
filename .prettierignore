@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+.next/
+coverage/
+test-results/
+playwright-report/
+# 設計書・ルール文書は手で整形しているため対象外
+docs/
+README.md
+CLAUDE.md
+AGENTS.md
