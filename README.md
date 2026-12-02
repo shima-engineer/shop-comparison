@@ -117,3 +117,27 @@ sequenceDiagram
 | 幹事用URLが他人に渡る | その人も締切・決定ができる。画面とLINEのプレビューで「他の人に送らないでください」と警告する |
 
 > ログインなしでは本人確認ができないため、「友人グループ内のうっかりした重複や軽いいたずらを防ぐ」水準を目標にしています（要件定義書10章）。
+
+### 参考にした一般的な手法
+
+この仕組みは独自の方式ではなく、次の確立された手法を組み合わせたものです。
+
+| 本サービスの仕組み | 一般的な呼び方 | 主な参考文書 |
+|---|---|---|
+| URLを知っている人が操作できる（URL＝鍵） | **Capability URL**（推測できない秘密のURL） | W3C TAG「Good Practices for Capability URLs」 |
+| 参加者用と幹事用でURLを分ける | 権限ごとに別のリンクを発行する（最小権限の原則） | 同上 |
+| トークンはDBにハッシュ値だけを保存する | トークンのハッシュ化保存（one-way verifier） | OWASP「Session Management Cheat Sheet」 |
+| 回答者トークンを HttpOnly・Secure・SameSite の Cookie に保存する | Cookie によるセッション管理の標準的な設定 | 同上 |
+| IPアドレスを秘密値付きハッシュ（HMAC）で保存する | 仮名化（pseudonymization） | — |
+
+参考文書の推奨と本サービスの対応:
+
+- **トークンの強度**: 128bit以上のランダム値（OWASP）→ 管理トークン・回答者トークンは256bit、投票IDは128bit。
+- **ハッシュ化**: DBの漏えいを想定するなら照合用の一方向の値を保存し、ランダムなトークンには高速なハッシュ（SHA-256）で十分（OWASP）→ SHA-256で保存。
+- **Cookie**: HttpOnly必須、SameSiteはLax以上、認証用トークンをlocalStorageに置かない（OWASP）→ そのとおりに設定。
+- **Capability URLの漏えい経路**（W3C TAG）への対策 → HTTPS、検索エンジンに載せない（noindex）、外部サイトへURLを送らない（`Referrer-Policy: no-referrer`）、90日の有効期限。
+
+参考文書:
+- W3C TAG: Good Practices for Capability URLs — https://www.w3.org/TR/capability-urls
+- OWASP: Session Management Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+- OWASP Cheat Sheet Series（Forgot Password など関連する指針）— https://cheatsheetseries.owasp.org/
