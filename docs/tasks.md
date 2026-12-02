@@ -99,5 +99,6 @@ flowchart LR
 - 1つのタスクが見積もりの2倍を超えそうな場合は、その時点で報告し、分割か範囲の調整を相談する。
 
 ## 4. GitHubでの管理 ✅
+- 2026-12-02 登録済み: Issue #1〜#26（番号は本書のタスク番号と一致）、マイルストーン M0〜M4、ラベル2つ。 https://github.com/shima-engineer/shop-comparison/issues
 - マイルストーン: M0〜M4 を登録し、各Issueを割り当てる。
 - ラベル: `priority: S`（余力があれば）、`needs: user`（ユーザーの操作が必要: #4・#25）の2つのみ。
