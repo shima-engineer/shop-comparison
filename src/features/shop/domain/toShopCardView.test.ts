@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Shop } from "@/lib/shop";
-import { toShopCardView } from "./toShopCardView";
+import { cardValueText, toShopCardView } from "./toShopCardView";
 
 const baseShop: Shop = {
   id: "TEST000001",
@@ -122,5 +122,12 @@ describe("toShopCardView", () => {
     expect(view().googleMapsUrl).toContain(
       "https://www.google.com/maps/search/?api=1&query=",
     );
+  });
+});
+
+describe("cardValueText", () => {
+  it("値はそのまま、未確認は「未確認」の文字列にする", () => {
+    expect(cardValueText({ kind: "value", text: "全面禁煙" })).toBe("全面禁煙");
+    expect(cardValueText({ kind: "unconfirmed" })).toBe("未確認");
   });
 });
