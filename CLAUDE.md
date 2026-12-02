@@ -16,6 +16,18 @@
 
 技術: Next.js（App Router）/ TypeScript / Tailwind CSS / shadcn/ui / React Hook Form / Zod / Prisma / PostgreSQL（Neon）/ Vercel / Vitest / React Testing Library / Playwright / pnpm / Node.js 24
 
+### 開発コマンド（pnpm・Node.js 24）
+| コマンド | 内容 |
+|---|---|
+| `pnpm dev` | 開発サーバー（http://localhost:3000） |
+| `pnpm build` | 本番ビルド |
+| `pnpm lint` / `pnpm format` / `pnpm format:check` | ESLint／Prettierで整形／整形の確認 |
+| `pnpm typecheck` | ルートの型を生成して型チェック（`next typegen && tsc --noEmit`） |
+| `pnpm test` / `pnpm test:watch` | Vitest（単体・コンポーネント） |
+| `pnpm test:e2e` | Playwright（`tests/e2e/`、スマホ表示）。手元のブラウザの版が合わない場合は `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` で実行ファイルを指定 |
+
+完了報告の前に `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` を実行する（画面を変えた場合は `pnpm test:e2e` も）。
+
 ## 2. 開発方針
 - 設計書が正。仕様・設計を独自に変更・拡張しない。設計書にないものを作らない。
 - シンプルさ優先。過剰な抽象化・先回りの共通化・不要なリファクタリングをしない。
