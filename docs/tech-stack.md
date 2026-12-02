@@ -1,6 +1,7 @@
 # 飲食店検索・比較・投票サービス 技術選定書
 
 - ステータス: **承認済み（2026-12-01 技術選定完了）**
+- 変更履歴: 2026-12-02 T3の照合方式の記述を基本設計・DB設計に合わせて修正（ハッシュ値によるDB検索。定数時間比較は `CRON_SECRET` に使用）
 - 前提文書: [requirements.md](./requirements.md) / [specifications.md](./specifications.md) / [screen-design.md](./screen-design.md) / [wireframes/](./wireframes/)（いずれも承認済み）
 - 凡例: ✅ 決定 / 🟡 提案（未合意） / ❓ 未決定 / 🔬 技術検証待ち
 
@@ -103,13 +104,14 @@
 | 対象 | 方式 |
 |---|---|
 | 投票ID（参加者用URL） | `crypto.randomBytes(16)` をbase64url化（128bit、22文字） |
-| 管理トークン（管理URL） | `crypto.randomBytes(32)` をbase64url化（256bit）。**DBにはSHA-256ハッシュのみ保存**し、照合は定数時間比較。DBが漏えいしても管理URLは復元できない |
+| 管理トークン（管理URL） | `crypto.randomBytes(32)` をbase64url化（256bit）。**DBにはSHA-256ハッシュのみ保存**し、照合は受け取ったトークンのハッシュ値でDBを検索する（アプリ内で秘密どうしを直接比較しない）。DBが漏えいしても管理URLは復元できない |
 | 回答者トークン | `crypto.randomBytes(32)`。DBにはハッシュのみ保存。ブラウザ側は **HttpOnly Cookie**（`Secure`、`SameSite=Lax`、`Path=/p/{投票ID}`、有効期限90日）に保存 |
 | ニックネーム重複 | DBの一意制約（投票ID＋正規化したニックネーム） |
 | 権限判定 | すべてサーバー側で行う。集計・回答者名・締切・決定は管理トークンが一致した場合のみ処理・返却。参加者向けの処理は票数・回答者名を返さない（AC4-4・AC6-5） |
 | 作成の連続実行制限 | DBに「IPアドレスのハッシュ＋作成時刻」を記録し、同一IPから1時間に20件を超える作成を拒否。外部サービスは使わない |
 | 回答数上限 | 1投票30件をサーバー側で判定 |
 | CSRF対策 | 更新操作はNext.jsのServer Actions（送信元Originの検証が組み込み）で実装（T6） |
+| 秘密値の直接比較 | `CRON_SECRET` の照合は `crypto.timingSafeEqual`（定数時間比較）で行い、タイミング攻撃を防ぐ |
 | 端末内の保存 | 作成完了画面の維持（SC-03）＝`sessionStorage`、最近作った投票（S）・入力途中の内容・候補の選択＝`localStorage` |
 
 - LINE内ブラウザ: Cookie・`localStorage`ともLINE内で保持されるが、Safari／Chromeとは共有されない前提（要件10.1）。開発初期に実機確認する。
