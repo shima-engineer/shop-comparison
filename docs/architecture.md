@@ -177,7 +177,7 @@ flowchart TD
 │   │   ├── db.ts                    # Prismaクライアント（Neon／ローカルPostgreSQLの切替）
 │   │   ├── hotpepper/               # API呼び出し・Zod検証・店舗型への変換・テスト用固定データ
 │   │   ├── auth/                    # トークン生成・ハッシュ・照合・Cookie
-│   │   ├── rate-limit.ts            # 作成回数の制限
+│   │   ├── rateLimit.ts             # 作成回数の制限
 │   │   └── events.ts                # 利用計測の記録
 │   ├── components/
 │   │   ├── ui/                      # shadcn/ui（生成されたまま。機能固有の変更をしない）
@@ -253,7 +253,7 @@ flowchart TD
 
 テーブル・カラムの詳細はDB設計で決める。ここでは保存するデータと守るべきルールのみ定める。
 
-> 注（2026-12-02 開発ルール整備時・ユーザー承認）: 管理トークンのブラウザ保存先を `localStorage`／`sessionStorage` からHttpOnly Cookieに変更した（6・7・9・10章）。
+> 注（2026-12-02 開発ルール整備時・ユーザー承認）: ファイル名の規則をCLAUDE.md 5章に定めた（コンポーネントはPascalCase、その他はcamelCase、ディレクトリは小文字・kebab-case）。管理トークンのブラウザ保存先を `localStorage`／`sessionStorage` からHttpOnly Cookieに変更した（6・7・9・10章）。
 >
 > 注（2026-12-01 DB設計時・ユーザー承認）: 「決定店舗ID」は投票ページの列ではなく別テーブル（`poll_decisions`）に分離した。詳細と理由は [database.md](./database.md) 2章。
 

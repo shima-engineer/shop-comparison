@@ -49,7 +49,12 @@
 
 ## 5. コーディング規約
 - **言語**: 識別子は英語。コメント・コミット・Issue・PRは日本語。コメントは「なぜ」だけを書く（処理の説明・コメントアウトしたコードは残さない）。`TODO` には Issue 番号を付ける。
-- **命名**: ファイル・ディレクトリは kebab-case（`shop-card.tsx`）。コンポーネント・型は PascalCase。フックは `useXxx`。真偽値は `is`/`has`/`can`。Server Actions は動詞（`createPoll`・`submitVote`）、データ取得は `getXxx`。
+- **ファイル名**（Next.js・Reactの一般的な慣習に従う）:
+  - コンポーネントのファイルは PascalCase（`ShopCard.tsx`）、それ以外（関数・フック・スキーマ等）は camelCase（`judgeNightOpen.ts`・`useCandidates.ts`）。テストは対象と同名（`ShopCard.test.tsx`）。
+  - Next.js の予約ファイル（`page.tsx`・`layout.tsx`・`loading.tsx`・`error.tsx`・`not-found.tsx`・`route.ts`）と、機能ディレクトリ内の決まった名前（`actions.ts`・`queries.ts`・`schema.ts`）はそのまま使う。
+  - ディレクトリ名は小文字（複数語は kebab-case。URLになる `src/app/` 配下も同じ）。動的ルートは `[pollId]` の形。
+  - shadcn/ui が生成するファイル（`src/components/ui/`）は生成された名前のまま変更しない。
+- **命名**: コンポーネント・型は PascalCase。変数・関数は camelCase。フックは `useXxx`。真偽値は `is`/`has`/`can`。Server Actions は動詞（`createPoll`・`submitVote`）、データ取得は `getXxx`。
 - **export**: 名前付き export。default export は Next.js が要求するファイル（`page`・`layout` 等）のみ。
 - **型**: TypeScript strict。`any` 禁止（外部入力は `unknown` → Zod で検証）。`as` による型の断定と非nullアサーション（`!`）は原則禁止。入力の型は Zod から `z.infer` で作る。ホットペッパーの型は `src/server/hotpepper/` の外に出さない（アプリ内は自前の店舗型）。
 - **コンポーネント**: Server Components が基本。`'use client'` は操作が必要な末端だけ。1ファイル1コンポーネント。表示切替のための真偽値 props を増やさず、異なる部分は外から差し込む。
