@@ -1,7 +1,7 @@
 # 飲食店検索・比較・投票サービス 技術選定書
 
 - ステータス: **承認済み（2026-12-01 技術選定完了）**
-- 変更履歴: 2026-12-02 T3の照合方式の記述を基本設計・DB設計に合わせて修正（ハッシュ値によるDB検索。定数時間比較は `CRON_SECRET` に使用）
+- 変更履歴: 2026-12-02 T3 管理トークンのブラウザ保存先をHttpOnly Cookieに変更（ユーザー承認）／2026-12-02 T3の照合方式の記述を基本設計・DB設計に合わせて修正（ハッシュ値によるDB検索。定数時間比較は `CRON_SECRET` に使用）
 - 前提文書: [requirements.md](./requirements.md) / [specifications.md](./specifications.md) / [screen-design.md](./screen-design.md) / [wireframes/](./wireframes/)（いずれも承認済み）
 - 凡例: ✅ 決定 / 🟡 提案（未合意） / ❓ 未決定 / 🔬 技術検証待ち
 
@@ -112,7 +112,7 @@
 | 回答数上限 | 1投票30件をサーバー側で判定 |
 | CSRF対策 | 更新操作はNext.jsのServer Actions（送信元Originの検証が組み込み）で実装（T6） |
 | 秘密値の直接比較 | `CRON_SECRET` の照合は `crypto.timingSafeEqual`（定数時間比較）で行い、タイミング攻撃を防ぐ |
-| 端末内の保存 | 作成完了画面の維持（SC-03）＝`sessionStorage`、最近作った投票（S）・入力途中の内容・候補の選択＝`localStorage` |
+| 端末内の保存 | 管理トークン（作成完了画面・最近作った投票）＝**HttpOnly Cookie `admin_tokens`**（最大10件・90日。JavaScriptから読めない）、作成完了の目印＝`sessionStorage`、入力途中の内容・候補の選択＝`localStorage`（いずれも秘密でない情報のみ） |
 
 - LINE内ブラウザ: Cookie・`localStorage`ともLINE内で保持されるが、Safari／Chromeとは共有されない前提（要件10.1）。開発初期に実機確認する。
 
