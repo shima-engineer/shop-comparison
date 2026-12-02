@@ -32,6 +32,11 @@ export type ShopCardView = {
 };
 
 const unconfirmed: CardValue = { kind: "unconfirmed" };
+
+// 表示用の文字列（未確認の項目は「未確認」）
+export function cardValueText(cardValue: CardValue): string {
+  return cardValue.kind === "value" ? cardValue.text : "未確認";
+}
 const value = (text: string): CardValue => ({ kind: "value", text });
 const textOrUnconfirmed = (text: string | null): CardValue =>
   text ? value(text) : unconfirmed;
