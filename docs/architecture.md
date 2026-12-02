@@ -181,7 +181,8 @@ flowchart TD
 │   │   └── events.ts                # 利用計測の記録
 │   ├── components/
 │   │   ├── ui/                      # shadcn/ui（生成されたまま。機能固有の変更をしない）
-│   │   └── layout/                  # ヘッダー・フッター等の全画面共通部品
+│   │   ├── layout/                  # ヘッダー・フッター等の全画面共通部品
+│   │   └── feedback/                # エラー表示など、画面の状態を伝える共通部品
 │   └── lib/                         # 共通の結果型、環境変数の検証、汎用関数
 ├── prisma/                          # schema.prisma、migrations
 ├── tests/
@@ -253,6 +254,8 @@ flowchart TD
 
 テーブル・カラムの詳細はDB設計で決める。ここでは保存するデータと守るべきルールのみ定める。
 
+> 注（2026-12-02 #5・ユーザー承認）: `src/components/feedback/`（エラー表示など画面の状態を伝える共通部品）を追加した（5章）。
+>
 > 注（2026-12-02 開発ルール整備時・ユーザー承認）: ファイル名の規則をCLAUDE.md 5章に定めた（コンポーネントはPascalCase、その他はcamelCase、ディレクトリは小文字・kebab-case）。管理トークンのブラウザ保存先を `localStorage`／`sessionStorage` からHttpOnly Cookieに変更した（6・7・9・10章）。
 >
 > 注（2026-12-01 DB設計時・ユーザー承認）: 「決定店舗ID」は投票ページの列ではなく別テーブル（`poll_decisions`）に分離した。詳細と理由は [database.md](./database.md) 2章。
