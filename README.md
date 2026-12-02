@@ -11,6 +11,9 @@
 | [docs/screen-design.md](docs/screen-design.md) | 画面設計書（SC-01〜07、M-01〜02） |
 | [docs/wireframes/](docs/wireframes/) | ワイヤーフレーム（白黒HTML） |
 | [docs/tech-stack.md](docs/tech-stack.md) | 技術選定書 |
+| [docs/architecture.md](docs/architecture.md) | 基本設計書 |
+| [docs/database.md](docs/database.md) | DB設計書 |
+| [CLAUDE.md](CLAUDE.md) | 開発ルール（Claude Code向け。2026-12-02 承認） |
 
 ---
 
