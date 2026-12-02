@@ -1,0 +1,109 @@
+// テーブル・制約の設計は docs/database.md を正とする。
+// Prismaで表現できないCHECK制約はマイグレーションSQLに手書きで追加している（database.md 11章）。
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/server/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PollStatus {
+  OPEN
+  CLOSED
+}
+
+enum TimeBand {
+  LUNCH_ONLY
+  PREFER_LUNCH
+  EITHER
+  PREFER_DINNER
+  DINNER_ONLY
+}
+
+enum UsageEventType {
+  POLL_CREATED
+  ANSWER_CREATED
+  POLL_DECIDED
+}
+
+model Poll {
+  id                   String     @id
+  adminTokenHash       String     @unique @map("admin_token_hash")
+  title                String
+  expectedParticipants Int?       @map("expected_participants")
+  status               PollStatus @default(OPEN)
+  createdAt            DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  expiresAt            DateTime   @map("expires_at") @db.Timestamptz(3)
+
+  candidates PollCandidate[]
+  answers    Answer[]
+  decision   PollDecision?
+
+  @@index([expiresAt])
+  @@map("polls")
+}
+
+model PollCandidate {
+  pollId   String @map("poll_id")
+  shopId   String @map("shop_id")
+  position Int    @db.SmallInt
+
+  poll      Poll           @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  answers   Answer[]
+  decisions PollDecision[]
+
+  @@id([pollId, shopId])
+  @@unique([pollId, position])
+  @@map("poll_candidates")
+}
+
+model Answer {
+  id                 Int      @id @default(autoincrement())
+  pollId             String   @map("poll_id")
+  shopId             String   @map("shop_id")
+  nickname           String
+  nicknameNormalized String   @map("nickname_normalized")
+  timeBand           TimeBand @map("time_band")
+  voterTokenHash     String   @map("voter_token_hash")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  poll      Poll          @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  candidate PollCandidate @relation(fields: [pollId, shopId], references: [pollId, shopId], onDelete: Cascade)
+
+  @@unique([pollId, nicknameNormalized])
+  @@unique([pollId, voterTokenHash])
+  @@map("answers")
+}
+
+model PollDecision {
+  pollId    String   @id @map("poll_id")
+  shopId    String   @map("shop_id")
+  decidedAt DateTime @default(now()) @map("decided_at") @db.Timestamptz(3)
+
+  poll      Poll          @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  candidate PollCandidate @relation(fields: [pollId, shopId], references: [pollId, shopId], onDelete: Cascade)
+
+  @@map("poll_decisions")
+}
+
+model PollCreationLog {
+  id        Int      @id @default(autoincrement())
+  ipHash    String   @map("ip_hash")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ipHash, createdAt])
+  @@map("poll_creation_logs")
+}
+
+model UsageEvent {
+  id         Int            @id @default(autoincrement())
+  type       UsageEventType
+  occurredAt DateTime       @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  @@map("usage_events")
+}

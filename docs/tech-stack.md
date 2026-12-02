@@ -199,7 +199,10 @@
 | E2E | @playwright/test | 1.65.2 |
 | 型定義 | @types/node・@types/react・@types/react-dom | 24.19.4・19.3.3・19.3.0 |
 
-- 以降のタスクで導入するもの（React Hook Form、Prisma 等）は、導入したタスクで本表に追記する。
+| DB・ORM（#3） | prisma・@prisma/client・@prisma/adapter-pg・@prisma/adapter-neon／dotenv | 7.10.1（8.0はRC版のため見送り）／18.0.10 |
+| DB | PostgreSQL（ローカル: docker compose の postgres:17、CI: サービスコンテナ postgres:17、本番・プレビュー: Neon） | 17 |
+
+- 以降のタスクで導入するもの（React Hook Form 等）は、導入したタスクで本表に追記する。
 - Next.js 16.4の初期設定である `cacheComponents: true` を維持する（データ取得は既定で動的。マスタのみ `use cache` でキャッシュする方針と整合）。
 
 ## 採用技術一覧（まとめ）
@@ -270,7 +273,6 @@
 
 | 項目 | 決定タイミング |
 |---|---|
-| Prismaのメジャー版 | #3 DB基盤で決定（方針: 最新安定版を固定） |
 | LINE内ブラウザの実機確認（TR4） | 開発初期 |
 
 ## 完了条件

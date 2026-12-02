@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "playwright-report/**",
     "docs/**",
+    "src/server/generated/**",
   ]),
 ]);
 

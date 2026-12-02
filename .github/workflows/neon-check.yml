@@ -1,0 +1,25 @@
+name: Neon check
+
+# Neon（開発用ブランチ develop）で結合テストを実行し、WebSocket方式での対話型トランザクション・行ロックが動くことを確認する（手動実行のみ。database.md リスクR2）
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration-on-neon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:integration
+        env:
+          INTEGRATION_DATABASE_URL: ${{ secrets.NEON_DEV_DATABASE_URL }}
+          ALLOW_NEON_INTEGRATION_TEST: "1"
