@@ -68,6 +68,17 @@ function update(change: (shopIds: string[]) => string[]) {
   write(change(parseCandidates(readRaw(), Date.now())));
 }
 
+// 投票ページの作成後に候補の選択を破棄する（SP3・SP4）
+export function clearCandidates() {
+  memoryRaw = null;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // 保存領域が使えない環境では、メモリ上の選択を消すだけでよい
+  }
+  for (const listener of listeners) listener();
+}
+
 export function addToCandidates(shopId: string) {
   update((shopIds) => addCandidate(shopIds, shopId));
 }
