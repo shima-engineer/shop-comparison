@@ -6,7 +6,7 @@ type Props = {
   children?: ReactNode;
 };
 
-// 店舗情報を表示できない候補のカード。店名も保存していないため、店名なしで表示する（SP3・SC-02）
+// 店舗情報を表示できない候補のカード。店名も保存していないため、店名なしで表示する（SP3・SP6）
 export function UnavailableShopCard({ message, children }: Props) {
   return (
     <article

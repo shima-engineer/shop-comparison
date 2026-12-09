@@ -14,7 +14,8 @@ import { getShopsByIds, HotpepperError } from "@/server/hotpepper";
 import { insertPoll } from "@/server/polls/insertPoll";
 import { isPollCreationLimited } from "@/server/rateLimit";
 import { pollExpiresAt, resolvePollTitle } from "./domain/pollDefaults";
-import { createPollInputSchema, pollIdSchema } from "./schema";
+import { pollIdSchema } from "@/features/poll/schema";
+import { createPollInputSchema } from "./schema";
 
 const CREATE_FAILED_MESSAGE = "投票ページを作成できませんでした";
 

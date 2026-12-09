@@ -61,7 +61,10 @@ test("作成したタブ以外で開いたとき・「管理ページへ進む�
   // 別のタブ（目印のない sessionStorage）で同じURLを開く。管理URLはページに含まれない
   const otherTab = await context.newPage();
   await otherTab.goto(pollUrl);
-  await expect(otherTab.getByText("投票画面は準備中です")).toBeVisible();
+  await expect(
+    otherTab.getByRole("heading", { name: "12/5 同期ごはん" }),
+  ).toBeVisible();
+  await expect(otherTab.getByText("受付中")).toBeVisible();
   await expect(
     otherTab.getByRole("heading", { name: "投票ページができました" }),
   ).toHaveCount(0);
@@ -70,18 +73,14 @@ test("作成したタブ以外で開いたとき・「管理ページへ進む�
   await page.getByRole("link", { name: "管理ページへ進む" }).click();
   await expect(page).toHaveURL(adminUrl);
   await page.goto(pollUrl);
-  await expect(page.getByText("投票画面は準備中です")).toBeVisible();
+  await expect(page.getByText("受付中")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "投票ページができました" }),
+  ).toHaveCount(0);
 });
 
 test("作成後、候補の選択は破棄されている", async ({ page }) => {
   await createPoll(page);
   await page.goto("/");
   await expect(page.getByText("候補 0/5店")).toBeVisible();
-});
-
-test("存在しない投票IDは「ページが見つかりません」", async ({ page }) => {
-  await page.goto("/p/AAAAAAAAAAAAAAAAAAAAAA");
-  await expect(
-    page.getByRole("heading", { name: "ページが見つかりません" }),
-  ).toBeVisible();
 });

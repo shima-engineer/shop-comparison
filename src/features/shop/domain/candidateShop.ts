@@ -1,10 +1,7 @@
 import type { Shop } from "@/lib/shop";
-import {
-  toShopCardView,
-  type ShopCardView,
-} from "@/features/shop/domain/toShopCardView";
+import { toShopCardView, type ShopCardView } from "./toShopCardView";
 
-// 候補一覧（SC-02）に渡す店舗。掲載終了などで取得できない店舗も、外せるように一覧に残す（SP3）
+// 候補の店舗（SC-02・SC-05）。掲載終了などで取得できない店舗も一覧に残す（SP3・SP6）
 export type CandidateShop =
   | { shopId: string; status: "available"; card: ShopCardView }
   | { shopId: string; status: "unavailable" };

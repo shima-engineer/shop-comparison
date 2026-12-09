@@ -8,10 +8,10 @@ import { ShopCard } from "@/features/shop/components/ShopCard";
 import { ShopCardSkeleton } from "@/features/shop/components/ShopCardSkeleton";
 import { VacancyNotice } from "@/features/shop/components/VacancyNotice";
 import { getCandidateShops } from "../actions";
-import type { CandidateShop } from "../domain/candidateShop";
+import type { CandidateShop } from "@/features/shop/domain/candidateShop";
 import { MAX_CANDIDATES, remainingToMinimum } from "../domain/candidates";
 import { removeFromCandidates } from "../hooks/useCandidates";
-import { UnavailableShopCard } from "./UnavailableShopCard";
+import { UnavailableShopCard } from "@/features/shop/components/UnavailableShopCard";
 
 const NETWORK_ERROR_MESSAGE =
   "通信できませんでした。電波の良い場所で再試行してください";
