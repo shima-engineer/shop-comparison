@@ -19,8 +19,9 @@ import { AreaPicker } from "./AreaPicker";
 
 type Props = {
   masters: ShopMasters;
-  // 検索の実行は #10 で接続する
-  onSearch?: (conditions: ShopSearchConditions) => void | Promise<void>;
+  onSearch: (conditions: ShopSearchConditions) => Promise<void>;
+  // 戻ったときに、保存した検索条件を復元するための初期値（SP1）
+  defaultValues?: SearchFormInput;
 };
 
 const preferenceOptions = [
@@ -32,7 +33,11 @@ const preferenceOptions = [
 const selectClassName =
   "h-10 w-full rounded-md border bg-background px-2 text-sm";
 
-export function SearchForm({ masters, onSearch }: Props) {
+export function SearchForm({
+  masters,
+  onSearch,
+  defaultValues = defaultSearchFormValues,
+}: Props) {
   const {
     control,
     register,
@@ -40,11 +45,11 @@ export function SearchForm({ masters, onSearch }: Props) {
     formState: { errors, isSubmitting },
   } = useForm<SearchFormInput, unknown, SearchFormValues>({
     resolver: zodResolver(searchConditionsSchema),
-    defaultValues: defaultSearchFormValues,
+    defaultValues,
   });
 
   const submit = handleSubmit(async (values) => {
-    await onSearch?.(toShopSearchConditions(values));
+    await onSearch(toShopSearchConditions(values));
   });
 
   return (

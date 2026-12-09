@@ -15,7 +15,7 @@ const masters: ShopMasters = {
 
 describe("SearchForm（SC-01 検索条件）", () => {
   it("マスタの選択肢を表示する", () => {
-    render(<SearchForm masters={masters} />);
+    render(<SearchForm masters={masters} onSearch={vi.fn()} />);
     expect(screen.getByRole("option", { name: "居酒屋" })).toBeInTheDocument();
     expect(
       screen.getByRole("option", { name: "3001～4000円" }),
@@ -59,7 +59,7 @@ describe("SearchForm（SC-01 検索条件）", () => {
   });
 
   it("キーワードは50文字で入力が止まる", () => {
-    render(<SearchForm masters={masters} />);
+    render(<SearchForm masters={masters} onSearch={vi.fn()} />);
     expect(screen.getByLabelText("キーワード")).toHaveAttribute(
       "maxLength",
       "50",
