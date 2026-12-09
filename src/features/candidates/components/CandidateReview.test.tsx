@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Shop } from "@/lib/shop";
 import { toShopCardView } from "@/features/shop/domain/toShopCardView";
-import type { CandidateShop } from "../domain/candidateShop";
+import type { CandidateShop } from "@/features/shop/domain/candidateShop";
 import { CandidateReview } from "./CandidateReview";
 
 const getCandidateShops = vi.hoisted(() => vi.fn());

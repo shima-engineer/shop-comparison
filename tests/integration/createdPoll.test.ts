@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPoll, getAdminUrl } from "@/features/poll-create/actions";
-import { getCreatedPoll } from "@/features/poll-create/queries";
 import { ADMIN_TOKENS_COOKIE } from "@/server/auth/adminTokensCookie";
 import { getDb } from "@/server/db";
 
@@ -18,7 +17,6 @@ vi.mock("next/headers", () => ({
   }),
   headers: async () => ({ get: () => "203.0.113.20" }),
 }));
-vi.mock("next/server", () => ({ connection: async () => {} }));
 
 const db = getDb();
 const BASE_URL = "http://localhost:3000";
@@ -44,56 +42,6 @@ async function createdPoll(
   if (!result.ok) throw new Error(`作成に失敗しました: ${result.error.code}`);
   return result.data.pollId;
 }
-
-describe("getCreatedPoll（作成完了画面の依頼文）", () => {
-  beforeEach(() => {
-    cookieJar.clear();
-  });
-
-  it("AC5-1 3店で作成した投票の依頼文に、3店の店名・参加者用URLが含まれ、管理URLが含まれない", async () => {
-    const pollId = await createdPoll();
-
-    const poll = await getCreatedPoll(pollId);
-
-    expect(poll?.title).toBe("12/5 同期ごはん");
-    const text = poll?.invitationText ?? "";
-    expect(text).toContain("【12/5 同期ごはん】お店の投票をお願いします");
-    expect(text).toContain("候補は3店です。");
-    expect(text).toMatch(
-      /1\. 炭火焼 たけ（[^\n]*\n2\. 和食 さくら（[^\n]*\n3\. 焼肉 ひので（/,
-    );
-    expect(text).toContain(`${BASE_URL}/p/${pollId}`);
-    expect(text).not.toContain("/admin/");
-    const [adminToken] = (cookieJar.get(ADMIN_TOKENS_COOKIE) ?? "").split(".");
-    expect(text).not.toContain(adminToken);
-  });
-
-  it("存在しない・形式が違う・期限切れの投票IDは null", async () => {
-    const pollId = await createdPoll();
-    await db.poll.update({
-      where: { id: pollId },
-      data: expiredDates(),
-    });
-
-    expect(await getCreatedPoll(pollId)).toBeNull();
-    expect(await getCreatedPoll("AAAAAAAAAAAAAAAAAAAAAA")).toBeNull();
-    expect(await getCreatedPoll("../admin")).toBeNull();
-  });
-
-  it("取得できない店舗は依頼文に含めず、件数も合わせる", async () => {
-    const pollId = await createdPoll(["MOCK000001", "MOCK000003"]);
-    await db.pollCandidate.updateMany({
-      where: { pollId, shopId: "MOCK000003" },
-      data: { shopId: "NOTFOUND01" },
-    });
-
-    const text = (await getCreatedPoll(pollId))?.invitationText ?? "";
-
-    expect(text).toContain("候補は1店です。");
-    expect(text).toContain("1. 炭火焼 たけ");
-    expect(text).not.toContain("2. ");
-  });
-});
 
 describe("getAdminUrl（作成直後の管理URL）", () => {
   beforeEach(() => {

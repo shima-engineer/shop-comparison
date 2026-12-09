@@ -2,7 +2,10 @@
 
 import type { ActionResult } from "@/lib/actionResult";
 import { getShopsByIds, HotpepperError } from "@/server/hotpepper";
-import { toCandidateShops, type CandidateShop } from "./domain/candidateShop";
+import {
+  toCandidateShops,
+  type CandidateShop,
+} from "@/features/shop/domain/candidateShop";
 import { candidateShopIdsSchema } from "./schema";
 
 // SC-02 候補店舗の取得。ブラウザに保存した店舗IDから、表示のたびに最新の店舗情報を取得する（店舗情報はキャッシュしない。tech-stack.md T1）

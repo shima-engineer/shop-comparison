@@ -1,0 +1,125 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import type { ParticipantPoll } from "@/features/poll/queries";
+import type { CandidateShop } from "@/features/shop/domain/candidateShop";
+import { toShopCardView } from "@/features/shop/domain/toShopCardView";
+import type { Shop } from "@/lib/shop";
+import { VoteScreen } from "./VoteScreen";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
+function available(shopId: string): CandidateShop {
+  const shop: Shop = {
+    id: shopId,
+    name: `架空店${shopId}`,
+    photoUrl: null,
+    genreName: null,
+    budget: null,
+    stationName: null,
+    address: null,
+    access: null,
+    capacity: null,
+    nonSmoking: null,
+    lunch: null,
+    course: null,
+    privateRoom: null,
+    freeDrink: null,
+    open: null,
+    close: null,
+    pageUrl: null,
+  };
+  return { shopId, status: "available", card: toShopCardView(shop) };
+}
+
+function poll(override: Partial<ParticipantPoll> = {}): ParticipantPoll {
+  return {
+    pollId: "poll-id-0000000000000a",
+    pollUrl: "https://example.com/p/poll-id-0000000000000a",
+    title: "12/5 同期ごはん",
+    state: "open",
+    answerCount: 4,
+    expectedParticipants: 6,
+    shopIds: ["A", "B", "C"],
+    shops: [available("A"), available("B"), available("C")],
+    decidedShopId: null,
+    ...override,
+  };
+}
+
+const cardNames = () =>
+  screen
+    .queryAllByRole("article")
+    .map((card) => card.getAttribute("aria-label"));
+
+describe("VoteScreen（SC-05 投票画面）", () => {
+  it("受付中はタイトル・状態・回答人数と、候補を作成時の順に表示する", () => {
+    render(<VoteScreen poll={poll()} />);
+
+    expect(
+      screen.getByRole("heading", { name: "12/5 同期ごはん" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("受付中")).toBeInTheDocument();
+    expect(screen.getByText("回答 4/6人")).toBeInTheDocument();
+    expect(cardNames()).toEqual(["架空店A", "架空店B", "架空店C"]);
+    expect(
+      screen.getByText("画像提供：ホットペッパー グルメ"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("受付は締め切られました"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("AC6-6 締切後は締切の表示になり、候補は閲覧のみ", () => {
+    render(<VoteScreen poll={poll({ state: "closed" })} />);
+
+    expect(screen.getByText("締切")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "受付は締め切られました",
+    );
+    expect(cardNames()).toEqual(["架空店A", "架空店B", "架空店C"]);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("AC6-7 決定後は決定店のみを表示する", () => {
+    render(
+      <VoteScreen poll={poll({ state: "decided", decidedShopId: "B" })} />,
+    );
+
+    expect(screen.getByText("決定済み")).toBeInTheDocument();
+    const section = screen.getByRole("region", {
+      name: "このお店に決まりました",
+    });
+    expect(within(section).getAllByRole("article")).toHaveLength(1);
+    expect(cardNames()).toEqual(["架空店B"]);
+  });
+
+  it("参加予定人数が未入力なら「回答 n人」", () => {
+    render(<VoteScreen poll={poll({ expectedParticipants: null })} />);
+    expect(screen.getByText("回答 4人")).toBeInTheDocument();
+  });
+
+  it("取得できない店舗は「情報を取得できないお店」として表示する", () => {
+    render(
+      <VoteScreen
+        poll={poll({
+          shops: [available("A"), { shopId: "B", status: "unavailable" }],
+        })}
+      />,
+    );
+
+    expect(cardNames()).toEqual(["架空店A", "店舗情報を表示できないお店"]);
+    expect(
+      screen.getByText("このお店の情報は取得できません"),
+    ).toBeInTheDocument();
+  });
+
+  it("店舗情報を取得できなければエラーと再試行を表示し、候補は表示しない", () => {
+    render(<VoteScreen poll={poll({ shops: null })} />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "お店の情報を取得できませんでした。時間をおいて再度お試しください",
+    );
+    expect(screen.getByRole("button", { name: "再試行" })).toBeInTheDocument();
+    expect(cardNames()).toEqual([]);
+  });
+});
