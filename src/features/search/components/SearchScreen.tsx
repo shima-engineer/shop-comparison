@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ErrorMessage } from "@/components/feedback/ErrorMessage";
+import { ShopCardSkeleton } from "@/features/shop/components/ShopCardSkeleton";
 import type { ShopMasters, ShopSearchConditions } from "@/lib/shop";
 import { searchShops } from "../actions";
 import type { SearchResult } from "../domain/searchResultShop";
@@ -9,7 +10,6 @@ import type { SortOrder } from "../domain/sortShops";
 import { summarizeConditions } from "../domain/summarizeConditions";
 import { saveSearch } from "../hooks/useSavedSearch";
 import { toSearchFormInput, type SavedSearch } from "../schema";
-import { ResultsSkeleton } from "./ResultsSkeleton";
 import { SearchForm } from "./SearchForm";
 import { SearchResults, type CardAction } from "./SearchResults";
 import { SearchSummary } from "./SearchSummary";
@@ -119,7 +119,7 @@ export function SearchScreen({ masters, initial, cardAction }: Props) {
           エリアを選んで検索してください
         </p>
       ) : null}
-      {outcome.kind === "loading" ? <ResultsSkeleton /> : null}
+      {outcome.kind === "loading" ? <ShopCardSkeleton label="検索中" /> : null}
       {outcome.kind === "error" ? (
         <ErrorMessage
           message={outcome.message}
