@@ -32,8 +32,9 @@ export function CandidateList({ shopIds }: Props) {
     if (missingKey === "") return;
     // 画面を離れた後や再取得の後に、古い応答で表示を上書きしない
     let isCurrent = true;
-    getCandidateShops(shopIds)
-      .then((response) => {
+    async function load() {
+      try {
+        const response = await getCandidateShops(shopIds);
         if (!isCurrent) return;
         if (!response.ok) {
           setError(response.error.message);
@@ -43,10 +44,12 @@ export function CandidateList({ shopIds }: Props) {
         setShopsById(
           Object.fromEntries(response.data.map((shop) => [shop.shopId, shop])),
         );
-      })
-      .catch(() => {
+      } catch {
         if (isCurrent) setError(NETWORK_ERROR_MESSAGE);
-      });
+      }
+    }
+    // useEffect の関数自体は async にできないため、例外を内側で処理する load を呼ぶ
+    void load();
     return () => {
       isCurrent = false;
     };
