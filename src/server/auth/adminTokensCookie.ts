@@ -1,5 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { getDb } from "../db";
+import { hashToken } from "./tokens";
 
 // 作成した投票の管理トークンを、この端末のHttpOnly Cookieに保存する（SP4・tech-stack.md T3）。
 // JavaScriptから読める localStorage／sessionStorage には置かない（XSS時の持ち出し防止）
@@ -40,4 +42,26 @@ export async function rememberAdminToken(token: string): Promise<void> {
     path: "/",
     maxAge: MAX_AGE_SECONDS,
   });
+}
+
+// この端末のCookieにある管理トークンのうち、指定の投票ページのものを返す（作成完了画面の管理URL。architecture.md 7章）。
+// 照合はハッシュで行い、他の端末で作られた投票ページ・期限切れの投票ページには null を返す
+export async function findAdminTokenForPoll(
+  pollId: string,
+  now: Date,
+): Promise<string | null> {
+  const cookieStore = await cookies();
+  const tokens = parseAdminTokens(cookieStore.get(ADMIN_TOKENS_COOKIE)?.value);
+  if (tokens.length === 0) return null;
+
+  const hashes = new Map(tokens.map((token) => [hashToken(token), token]));
+  const poll = await getDb().poll.findFirst({
+    where: {
+      id: pollId,
+      expiresAt: { gt: now },
+      adminTokenHash: { in: [...hashes.keys()] },
+    },
+    select: { adminTokenHash: true },
+  });
+  return poll ? (hashes.get(poll.adminTokenHash) ?? null) : null;
 }

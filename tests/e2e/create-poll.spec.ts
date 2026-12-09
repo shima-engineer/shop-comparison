@@ -23,8 +23,11 @@ test("候補を2店選んで投票ページを作ると、参加者用URLへ移�
   await page.getByLabel(/参加予定人数/).fill("6");
   await page.getByRole("button", { name: "投票ページを作る" }).click();
 
-  // 参加者用URL（投票IDは22文字）へ移動する。画面は #14・#15 で作る
+  // 参加者用URL（投票IDは22文字）へ移動し、作成完了画面を表示する
   await expect(page).toHaveURL(/\/p\/[A-Za-z0-9_-]{22}$/);
+  await expect(
+    page.getByRole("heading", { name: "投票ページができました" }),
+  ).toBeVisible();
   const adminCookie = (await context.cookies()).find(
     (cookie) => cookie.name === "admin_tokens",
   );
