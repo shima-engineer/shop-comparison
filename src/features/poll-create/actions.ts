@@ -4,14 +4,17 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/actionResult";
 import { getServerEnv } from "@/lib/env";
-import { rememberAdminToken } from "@/server/auth/adminTokensCookie";
+import {
+  findAdminTokenForPoll,
+  rememberAdminToken,
+} from "@/server/auth/adminTokensCookie";
 import { hashIpAddress } from "@/server/auth/tokens";
 import { getDb } from "@/server/db";
 import { getShopsByIds, HotpepperError } from "@/server/hotpepper";
 import { insertPoll } from "@/server/polls/insertPoll";
 import { isPollCreationLimited } from "@/server/rateLimit";
 import { pollExpiresAt, resolvePollTitle } from "./domain/pollDefaults";
-import { createPollInputSchema } from "./schema";
+import { createPollInputSchema, pollIdSchema } from "./schema";
 
 const CREATE_FAILED_MESSAGE = "投票ページを作成できませんでした";
 
@@ -90,6 +93,49 @@ export async function createPoll(
     // トークン・IPはログに出さない（CLAUDE.md 9章）
     console.error(
       "投票ページの作成で想定外のエラーが発生しました",
+      error instanceof Error ? error.name : "unknown",
+    );
+    return {
+      ok: false,
+      error: {
+        code: "UNEXPECTED",
+        message: "問題が発生しました。時間をおいて再度お試しください",
+      },
+    };
+  }
+}
+
+const ADMIN_URL_FAILED_MESSAGE = "幹事用URLを取得できませんでした";
+
+// SC-03 作成直後の管理URL。管理トークンはページのHTMLに含めず、この端末のHttpOnly Cookieにあるものだけを返す（画面設計 SC-03）
+export async function getAdminUrl(
+  input: unknown,
+): Promise<ActionResult<{ adminUrl: string }>> {
+  const parsed = pollIdSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: { code: "VALIDATION", message: ADMIN_URL_FAILED_MESSAGE },
+    };
+  }
+
+  try {
+    const adminToken = await findAdminTokenForPoll(parsed.data, new Date());
+    if (!adminToken) {
+      return {
+        ok: false,
+        error: { code: "NOT_FOUND", message: ADMIN_URL_FAILED_MESSAGE },
+      };
+    }
+    const adminUrl = new URL(
+      `/admin/${adminToken}`,
+      getServerEnv().APP_BASE_URL,
+    );
+    return { ok: true, data: { adminUrl: adminUrl.toString() } };
+  } catch (error) {
+    // トークンはログに出さない（CLAUDE.md 9章）
+    console.error(
+      "幹事用URLの取得で想定外のエラーが発生しました",
       error instanceof Error ? error.name : "unknown",
     );
     return {

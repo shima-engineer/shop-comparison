@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createPoll } from "../actions";
+import { markPollCreated } from "../hooks/useCreatedPollMarker";
 import {
   defaultPollSettings,
   pollSettingsSchema,
@@ -23,14 +24,14 @@ const NETWORK_ERROR_MESSAGE =
 type Props = {
   // 選んだ順の店舗ID（ブラウザに保存した候補）
   shopIds: string[];
-  // 作成に成功したら候補の選択を破棄する（SP4 処理3）
-  clearCandidates: () => void;
 };
 
 // SC-02 の「投票ページの設定」と「投票ページを作る」（SP4）
-export function PollCreateForm({ shopIds, clearCandidates }: Props) {
+export function PollCreateForm({ shopIds }: Props) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // 作成後、作成完了画面へ移るまでボタンを押せないままにする
+  const [isCreated, setIsCreated] = useState(false);
   // ボタンの無効化が反映される前の連打でも、作成を1回だけにする（AC4-6）
   const isCreatingRef = useRef(false);
   const {
@@ -61,7 +62,9 @@ export function PollCreateForm({ shopIds, clearCandidates }: Props) {
         isCreatingRef.current = false;
         return;
       }
-      clearCandidates();
+      // 作成したタブだけで作成完了画面を表示するための目印。候補の選択は作成完了画面で破棄する（SP4 処理3）
+      markPollCreated(response.data.pollId);
+      setIsCreated(true);
       // 戻る操作で作成画面に戻らないよう、履歴を置き換えて移動する（二重作成防止。画面設計 2章）
       router.replace(`/p/${response.data.pollId}`);
     } catch {
@@ -133,9 +136,9 @@ export function PollCreateForm({ shopIds, clearCandidates }: Props) {
         <Button
           type="submit"
           className="w-full"
-          disabled={!hasEnoughCandidates || isSubmitting}
+          disabled={!hasEnoughCandidates || isSubmitting || isCreated}
         >
-          {isSubmitting ? "作成中…" : "投票ページを作る"}
+          {isSubmitting || isCreated ? "作成中…" : "投票ページを作る"}
         </Button>
       </div>
     </form>

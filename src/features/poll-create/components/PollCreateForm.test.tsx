@@ -15,11 +15,7 @@ const created: ActionResult<{ pollId: string }> = {
 };
 
 function renderForm(shopIds = ["A1", "A2"]) {
-  const clearCandidates = vi.fn();
-  render(
-    <PollCreateForm shopIds={shopIds} clearCandidates={clearCandidates} />,
-  );
-  return { clearCandidates };
+  render(<PollCreateForm shopIds={shopIds} />);
 }
 
 const createButton = () =>
@@ -29,11 +25,12 @@ describe("PollCreateForm（SC-02 投票ページの設定・作成）", () => {
   beforeEach(() => {
     createPoll.mockReset();
     router.replace.mockReset();
+    sessionStorage.clear();
   });
 
-  it("入力した設定と候補を送り、成功したら候補の選択を破棄して参加者用URLへ履歴を置き換えて移動する", async () => {
+  it("入力した設定と候補を送り、成功したら作成完了の目印を残して参加者用URLへ履歴を置き換えて移動する", async () => {
     createPoll.mockResolvedValue(created);
-    const { clearCandidates } = renderForm(["B1", "A1"]);
+    renderForm(["B1", "A1"]);
 
     await userEvent.type(screen.getByLabelText(/タイトル/), "12/5 同期ごはん");
     await userEvent.type(screen.getByLabelText(/参加予定人数/), "6");
@@ -44,8 +41,12 @@ describe("PollCreateForm（SC-02 投票ページの設定・作成）", () => {
       expectedParticipants: "6",
       shopIds: ["B1", "A1"],
     });
-    expect(clearCandidates).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem("created-poll")).toBe(
+      "poll-id-0000000000000a",
+    );
     expect(router.replace).toHaveBeenCalledWith("/p/poll-id-0000000000000a");
+    // 作成完了画面へ移るまで、再度押せない
+    expect(screen.getByRole("button", { name: "作成中…" })).toBeDisabled();
   });
 
   it("AC4-1 タイトル・人数は未入力のまま作成できる", async () => {
@@ -108,7 +109,7 @@ describe("PollCreateForm（SC-02 投票ページの設定・作成）", () => {
     expect(createPoll).toHaveBeenCalledTimes(1);
   });
 
-  it("作成に失敗したらエラーと再試行を表示し、入力と候補を保持したまま再試行できる", async () => {
+  it("作成に失敗したらエラーと再試行を表示し、入力を保持したまま再試行できる", async () => {
     createPoll.mockResolvedValueOnce({
       ok: false,
       error: {
@@ -116,14 +117,14 @@ describe("PollCreateForm（SC-02 投票ページの設定・作成）", () => {
         message: "投票ページを作成できませんでした",
       },
     });
-    const { clearCandidates } = renderForm();
+    renderForm();
     await userEvent.type(screen.getByLabelText(/タイトル/), "同期会");
     await userEvent.click(createButton());
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "投票ページを作成できませんでした",
     );
-    expect(clearCandidates).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem("created-poll")).toBeNull();
     expect(screen.getByLabelText(/タイトル/)).toHaveValue("同期会");
 
     createPoll.mockResolvedValueOnce(created);

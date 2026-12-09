@@ -10,17 +10,14 @@ import { VacancyNotice } from "@/features/shop/components/VacancyNotice";
 import { getCandidateShops } from "../actions";
 import type { CandidateShop } from "../domain/candidateShop";
 import { MAX_CANDIDATES, remainingToMinimum } from "../domain/candidates";
-import { clearCandidates, removeFromCandidates } from "../hooks/useCandidates";
+import { removeFromCandidates } from "../hooks/useCandidates";
 import { UnavailableShopCard } from "./UnavailableShopCard";
 
 const NETWORK_ERROR_MESSAGE =
   "通信できませんでした。電波の良い場所で再試行してください";
 
-// 候補一覧の下に差し込む部品（投票ページの作成フォームなど）。候補の機能は中身を知らずに、選んだ店舗IDと選択の破棄を渡す
-export type CandidatesFooter = ComponentType<{
-  shopIds: string[];
-  clearCandidates: () => void;
-}>;
+// 候補一覧の下に差し込む部品（投票ページの作成フォームなど）。候補の機能は中身を知らずに、選んだ店舗IDを渡す
+export type CandidatesFooter = ComponentType<{ shopIds: string[] }>;
 
 type Props = {
   shopIds: string[];
@@ -132,9 +129,7 @@ export function CandidateList({ shopIds, footer: Footer }: Props) {
         </Button>
       ) : null}
 
-      {Footer ? (
-        <Footer shopIds={shopIds} clearCandidates={clearCandidates} />
-      ) : null}
+      {Footer ? <Footer shopIds={shopIds} /> : null}
     </section>
   );
 }
