@@ -119,6 +119,24 @@ describe("ShopSearch（SC-01 検索の実行と結果）", () => {
     expect(screen.getByRole("button", { name: "検索" })).toBeVisible();
   });
 
+  it("渡された操作部分を、各カードの下に店舗IDを付けて差し込む", async () => {
+    searchShops.mockResolvedValue(success(makeResult(2)));
+    render(
+      <ShopSearch
+        masters={masters}
+        cardAction={({ shopId }) => <p>操作:{shopId}</p>}
+      />,
+    );
+    await chooseShibuya();
+    await userEvent.click(screen.getByRole("button", { name: "検索" }));
+
+    const [first] = await screen.findAllByRole("article");
+    expect(
+      within(first ?? document.body).getByText("操作:J1"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("操作:J2")).toBeInTheDocument();
+  });
+
   it("AC1-3 20件ずつ表示し、「もっと見る」で追加する。100件を超えて追加せず、APIを呼ばない", async () => {
     searchShops.mockResolvedValue(success(makeResult(100, 150)));
     await searchShibuya();
