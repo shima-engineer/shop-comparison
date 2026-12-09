@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { SearchFormLoader } from "@/features/search/components/SearchFormLoader";
 import { SearchFormSkeleton } from "@/features/search/components/SearchFormSkeleton";
 
-// SC-01 検索・結果（トップ）。結果一覧・候補バーは #10・#11 で追加する
+// SC-01 検索・結果（トップ）。候補バーは #11 で追加する
 export default function HomePage() {
   return (
     <main className="mx-auto w-full max-w-md space-y-4 p-4">
