@@ -1,3 +1,6 @@
+// 1つの投票ページで受け付ける新規回答の上限（SP6。上限に達しても回答の変更はできる）
+export const MAX_ANSWERS = 30;
+
 // 投票ページの状態（SP6）。決定済みは poll_decisions の行の有無で判定する（database.md DB4）
 export type PollState = "open" | "closed" | "decided";
 
