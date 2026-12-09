@@ -88,6 +88,29 @@ describe("CandidateReview（SC-02 候補確認）", () => {
     ).toHaveAttribute("href", "/");
   });
 
+  it("一覧の下に差し込んだ部品へ、選んだ店舗IDと選択の破棄を渡す", async () => {
+    storeCandidates(["B", "A"]);
+    getCandidateShops.mockResolvedValue({
+      ok: true,
+      data: [available("B"), available("A")],
+    });
+    render(
+      <CandidateReview
+        footer={({ shopIds, clearCandidates }) => (
+          <button type="button" onClick={clearCandidates}>
+            作成:{shopIds.join(",")}
+          </button>
+        )}
+      />,
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "作成:B,A" }),
+    );
+
+    expect(screen.getByText("候補が選ばれていません")).toBeInTheDocument();
+  });
+
   it("AC3-5 「候補から外す」と件数が減り、保存した選択からも外れる。APIは呼び直さない", async () => {
     storeCandidates(["A", "B", "C"]);
     getCandidateShops.mockResolvedValue({

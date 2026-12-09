@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CANDIDATES_TTL_MS } from "../domain/expiry";
 import {
   addToCandidates,
+  clearCandidates,
   parseCandidates,
   removeFromCandidates,
   useCandidates,
@@ -30,6 +31,17 @@ describe("useCandidates（候補の保存と復元）", () => {
     expect(second.result.current).toEqual({ isLoaded: true, shopIds: ["J2"] });
     const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "");
     expect(stored).toEqual({ shopIds: ["J2"], updatedAt: expect.any(Number) });
+  });
+
+  it("候補の選択を破棄すると、保存した値も消え、画面の部品に反映される", () => {
+    const { result } = renderHook(() => useCandidates());
+    act(() => {
+      addToCandidates("J1");
+      clearCandidates();
+    });
+
+    expect(result.current).toEqual({ isLoaded: true, shopIds: [] });
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
   it("AC3-4 保存した選択を読み込める（再読み込み後の復元）", () => {
