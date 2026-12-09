@@ -28,6 +28,16 @@ describe("pollSettingsSchema（投票ページの設定）", () => {
     });
   });
 
+  it.each([
+    ["   ", ""],
+    [" 12/5 同期ごはん ", "12/5 同期ごはん"],
+  ])("タイトル「%s」は前後の空白を除いて「%s」になる", (value, expected) => {
+    expect(parseSettings("", value)).toMatchObject({
+      success: true,
+      data: { title: expected },
+    });
+  });
+
   it("タイトルは30文字まで、31文字はエラー", () => {
     expect(parseSettings("", "あ".repeat(30)).success).toBe(true);
     expect(parseSettings("", "あ".repeat(31)).success).toBe(false);

@@ -2,13 +2,12 @@ import { describe, expect, it } from "vitest";
 import { pollExpiresAt, resolvePollTitle } from "./pollDefaults";
 
 describe("resolvePollTitle（タイトルの既定値）", () => {
-  it("AC4-1 未入力・空白のみのときは「お店決めの投票」", () => {
+  it("AC4-1 未入力のときは「お店決めの投票」", () => {
     expect(resolvePollTitle("")).toBe("お店決めの投票");
-    expect(resolvePollTitle("   ")).toBe("お店決めの投票");
   });
 
-  it("入力があれば前後の空白を除いて使う", () => {
-    expect(resolvePollTitle(" 12/5 同期ごはん ")).toBe("12/5 同期ごはん");
+  it("入力があればそのまま使う", () => {
+    expect(resolvePollTitle("12/5 同期ごはん")).toBe("12/5 同期ごはん");
   });
 });
 

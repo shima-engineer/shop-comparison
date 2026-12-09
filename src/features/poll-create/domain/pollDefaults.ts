@@ -2,10 +2,9 @@
 export const DEFAULT_POLL_TITLE = "お店決めの投票";
 export const POLL_LIFETIME_DAYS = 90;
 
-// タイトル未入力のときは「お店決めの投票」を使う（AC4-1）
+// タイトル未入力のときは「お店決めの投票」を使う（AC4-1）。前後の空白はスキーマで除いた後の値を受け取る
 export function resolvePollTitle(title: string): string {
-  const trimmed = title.trim();
-  return trimmed === "" ? DEFAULT_POLL_TITLE : trimmed;
+  return title === "" ? DEFAULT_POLL_TITLE : title;
 }
 
 // 有効期限は作成から90日（要件8章）

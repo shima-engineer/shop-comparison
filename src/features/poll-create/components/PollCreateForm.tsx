@@ -82,7 +82,7 @@ export function PollCreateForm({ shopIds, clearCandidates }: Props) {
       <h2 className="font-bold">投票ページの設定</h2>
       <div className="space-y-1">
         <Label htmlFor="title">
-          タイトル{" "}
+          タイトル
           <span className="text-xs font-normal text-muted-foreground">
             任意
           </span>
@@ -102,7 +102,7 @@ export function PollCreateForm({ shopIds, clearCandidates }: Props) {
       </div>
       <div className="space-y-1">
         <Label htmlFor="expectedParticipants">
-          参加予定人数{" "}
+          参加予定人数
           <span className="text-xs font-normal text-muted-foreground">
             任意
           </span>
