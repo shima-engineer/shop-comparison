@@ -1,16 +1,39 @@
 import { ShopsLoadError } from "@/features/poll/components/ShopsLoadError";
+import { MAX_ANSWERS } from "@/features/poll/domain/pollState";
 import type { ParticipantPoll } from "@/features/poll/queries";
 import { VacancyNotice } from "@/features/shop/components/VacancyNotice";
 import { CandidateShopList } from "./CandidateShopList";
 import { PollSummary } from "./PollSummary";
+import { VoteForm } from "./VoteForm";
 
 type Props = {
   poll: ParticipantPoll;
 };
 
 // SC-05 投票（参加者）。票数・他の回答者名は表示しない（SP6・AC6-5）
-// TODO(#16) 受付中の入力欄（時間帯・お店・ニックネーム）と「投票する」を追加する
 export function VoteScreen({ poll }: Props) {
+  // 店舗情報が表示できるまで投票できない（店名も保存していないため。SP6）
+  if (poll.state === "open" && poll.shops) {
+    return (
+      <div className="space-y-4">
+        <PollSummary poll={poll} />
+        {poll.answerCount >= MAX_ANSWERS ? (
+          <>
+            <p
+              role="status"
+              className="rounded-md border p-3 text-sm font-bold"
+            >
+              回答数の上限に達しました。幹事に連絡してください
+            </p>
+            <CandidateShopList shops={poll.shops} />
+          </>
+        ) : (
+          <VoteForm pollId={poll.pollId} shops={poll.shops} />
+        )}
+      </div>
+    );
+  }
+
   const decidedShop =
     poll.state === "decided"
       ? poll.shops?.filter((shop) => shop.shopId === poll.decidedShopId)

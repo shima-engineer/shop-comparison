@@ -7,6 +7,7 @@ import type { Shop } from "@/lib/shop";
 import { VoteScreen } from "./VoteScreen";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("../actions", () => ({ submitVote: vi.fn() }));
 
 function available(shopId: string): CandidateShop {
   const shop: Shop = {
@@ -52,7 +53,7 @@ const cardNames = () =>
     .map((card) => card.getAttribute("aria-label"));
 
 describe("VoteScreen（SC-05 投票画面）", () => {
-  it("受付中はタイトル・状態・回答人数と、候補を作成時の順に表示する", () => {
+  it("受付中はタイトル・状態・回答人数と、候補を作成時の順に表示し、投票の入力欄を出す", () => {
     render(<VoteScreen poll={poll()} />);
 
     expect(
@@ -67,6 +68,30 @@ describe("VoteScreen（SC-05 投票画面）", () => {
     expect(
       screen.queryByText("受付は締め切られました"),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "投票する" }),
+    ).toBeInTheDocument();
+  });
+
+  it("AC6-8 回答が30件に達していたら、入力欄の代わりに上限の案内を表示する", () => {
+    render(
+      <VoteScreen poll={poll({ answerCount: 30, expectedParticipants: 30 })} />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "回答数の上限に達しました。幹事に連絡してください",
+    );
+    expect(
+      screen.queryByRole("button", { name: "投票する" }),
+    ).not.toBeInTheDocument();
+    expect(cardNames()).toEqual(["架空店A", "架空店B", "架空店C"]);
+  });
+
+  it("回答が29件なら投票できる", () => {
+    render(<VoteScreen poll={poll({ answerCount: 29 })} />);
+    expect(
+      screen.getByRole("button", { name: "投票する" }),
+    ).toBeInTheDocument();
   });
 
   it("AC6-6 締切後は締切の表示になり、候補は閲覧のみ", () => {
