@@ -83,7 +83,7 @@
 
 ## 6. アーキテクチャの遵守（詳細は `architecture.md` 2・5・7・9章）
 - `src/app/` はルーティングと画面の組み立てのみ。業務ロジック・DBアクセスを書かない。
-- 機能は `src/features/<機能>/` にまとめ、中は `components/`・`actions.ts`・`queries.ts`・`domain/`・`schema.ts` の名前で統一する。
+- 機能は `src/features/<機能>/` にまとめ、中は `components/`・`actions.ts`・`queries.ts`・`domain/`・`schema.ts`・`hooks/`（カスタムフック）の名前で統一する。
 - 機能間の直接参照は共有機能（`shop`・`poll`・`share`）への依存のみ。
 - DB・ホットペッパーAPI・トークン処理は `src/server/`（`server-only`）からのみ行う。クライアントへは画面に必要な最小限のデータを用途別の型に詰め替えて渡す（DBの行をそのまま渡さない）。
 - 参加者向けと幹事向けのデータ取得関数を分ける。参加者向けで票数・回答者名・ハッシュ値を取得しない。
