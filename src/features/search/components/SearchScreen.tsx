@@ -11,7 +11,7 @@ import { saveSearch } from "../hooks/useSavedSearch";
 import { toSearchFormInput, type SavedSearch } from "../schema";
 import { ResultsSkeleton } from "./ResultsSkeleton";
 import { SearchForm } from "./SearchForm";
-import { SearchResults } from "./SearchResults";
+import { SearchResults, type CardAction } from "./SearchResults";
 import { SearchSummary } from "./SearchSummary";
 
 const PAGE_SIZE = 20;
@@ -28,12 +28,13 @@ type Outcome =
 type Props = {
   masters: ShopMasters;
   initial: SavedSearch | null;
+  cardAction?: CardAction;
 };
 
 const hasShops = (result: SearchResult) => result.shops.length > 0;
 
 // SC-01 の検索条件と結果（SP1）
-export function SearchScreen({ masters, initial }: Props) {
+export function SearchScreen({ masters, initial, cardAction }: Props) {
   const [conditions, setConditions] = useState<ShopSearchConditions | null>(
     initial?.conditions ?? null,
   );
@@ -140,6 +141,7 @@ export function SearchScreen({ masters, initial }: Props) {
           visibleCount={visibleCount}
           onSortChange={(order) => updateView(order, visibleCount)}
           onShowMore={() => updateView(sortOrder, visibleCount + PAGE_SIZE)}
+          cardAction={cardAction}
         />
       ) : null}
     </div>
