@@ -4,13 +4,20 @@ import { z } from "zod";
 import { MAX_ANSWERS } from "@/features/poll/domain/pollState";
 import type { ActionError, ActionResult } from "@/lib/actionResult";
 import { generateToken, hashToken } from "@/server/auth/tokens";
-import { rememberVoterToken } from "@/server/auth/voterTokenCookie";
+import {
+  readVoterToken,
+  rememberVoterToken,
+} from "@/server/auth/voterTokenCookie";
 import {
   insertAnswer,
   type InsertAnswerResult,
 } from "@/server/polls/insertAnswer";
+import {
+  updateAnswer,
+  type UpdateAnswerResult,
+} from "@/server/polls/updateAnswer";
 import { normalizeNickname } from "./domain/normalizeNickname";
-import { submitVoteInputSchema } from "./schema";
+import { submitVoteInputSchema, updateVoteInputSchema } from "./schema";
 
 const FAILURES: Record<Exclude<InsertAnswerResult, "created">, ActionError> = {
   not_found: {
@@ -70,6 +77,65 @@ export async function submitVote(input: unknown): Promise<ActionResult<null>> {
     // ニックネーム・トークンはログに出さない（CLAUDE.md 9章）
     console.error(
       "投票の登録で想定外のエラーが発生しました",
+      error instanceof Error ? error.name : "unknown",
+    );
+    return {
+      ok: false,
+      error: {
+        code: "UNEXPECTED",
+        message: "投票できませんでした。時間をおいて再度お試しください",
+      },
+    };
+  }
+}
+
+const UPDATE_FAILURES: Record<
+  Exclude<UpdateAnswerResult, "updated">,
+  ActionError
+> = {
+  not_found: FAILURES.not_found,
+  closed: FAILURES.closed,
+  not_candidate: FAILURES.not_candidate,
+  // Cookie が届かない・別の投票のトークン等で本人の回答が見つからない
+  no_answer: {
+    code: "NOT_FOUND",
+    message: "あなたの回答が見つかりませんでした。画面を再読み込みしてください",
+  },
+};
+
+// SP6 投票内容の変更。Cookie の回答者トークンをハッシュ化し、その投票の本人の回答だけを更新する（README）
+export async function updateVote(input: unknown): Promise<ActionResult<null>> {
+  const parsed = updateVoteInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: {
+        code: "VALIDATION",
+        message: "入力内容を確認してください",
+        fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      },
+    };
+  }
+
+  try {
+    const voterToken = await readVoterToken();
+    if (!voterToken) return { ok: false, error: UPDATE_FAILURES.no_answer };
+
+    const result = await updateAnswer({
+      pollId: parsed.data.pollId,
+      shopId: parsed.data.shopId,
+      timeBand: parsed.data.timeBand,
+      voterTokenHash: hashToken(voterToken),
+      now: new Date(),
+    });
+    if (result !== "updated") {
+      return { ok: false, error: UPDATE_FAILURES[result] };
+    }
+    return { ok: true, data: null };
+  } catch (error) {
+    // トークンはログに出さない（CLAUDE.md 9章）
+    console.error(
+      "投票の変更で想定外のエラーが発生しました",
       error instanceof Error ? error.name : "unknown",
     );
     return {

@@ -18,3 +18,9 @@ export async function rememberVoterToken(
     maxAge: MAX_AGE_SECONDS,
   });
 }
+
+// Cookie の Path を投票ページごとに分けているため、そのページへのリクエストではその投票のトークンだけが届く
+export async function readVoterToken(): Promise<string | null> {
+  const cookieStore = await cookies();
+  return cookieStore.get(VOTER_TOKEN_COOKIE)?.value ?? null;
+}

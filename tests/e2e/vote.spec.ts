@@ -122,3 +122,92 @@ test("AC6-2・AC6-5 同じ名前では投票できず、他の参加者の名前
   expect(responses.join("\n")).not.toContain("Taro");
   await second.context.close();
 });
+
+test("AC6-3・AC6-4 同じ端末で開き直すと自分の回答が表示されて時間帯とお店を変更でき、回答人数は増えない。別の端末では未回答", async ({
+  page,
+  browser,
+}) => {
+  const pollUrl = await createPollUrl(page);
+  const { context, page: participant } = await openAsParticipant(
+    browser,
+    pollUrl,
+  );
+  await vote(participant, "和食 さくら", "たろう");
+  await expect(participant.getByRole("status")).toHaveText("投票しました");
+
+  await participant.reload();
+  const ownAnswer = participant.getByRole("region", { name: "自分の回答" });
+  await expect(ownAnswer).toHaveText(
+    /投票済み: 和食 さくら／夜がいい（たろう）/,
+  );
+  await expect(
+    participant.getByRole("button", { name: "投票する" }),
+  ).toHaveCount(0);
+
+  await participant.getByRole("button", { name: "変更する" }).click();
+  await expect(participant.getByLabel("夜がいい")).toBeChecked();
+  await expect(participant.getByLabel("③ ニックネーム")).toHaveCount(0);
+  await participant.getByLabel("昼しか行けない").check();
+  await participant
+    .getByRole("article", { name: "焼肉 ひので" })
+    .getByLabel("このお店に投票")
+    .check();
+  await participant.getByRole("button", { name: "投票する" }).click();
+
+  await expect(participant.getByRole("status")).toHaveText("投票しました");
+  await expect(ownAnswer).toHaveText(
+    /投票済み: 焼肉 ひので／昼しか行けない（たろう）/,
+  );
+  await expect(participant.getByText("回答 1/6人")).toBeVisible();
+  await context.close();
+
+  const other = await openAsParticipant(browser, pollUrl);
+  await expect(other.page.getByText("回答 1/6人")).toBeVisible();
+  await expect(
+    other.page.getByRole("region", { name: "自分の回答" }),
+  ).toHaveCount(0);
+  await expect(
+    other.page.getByRole("button", { name: "投票する" }),
+  ).toBeVisible();
+  await other.context.close();
+});
+
+test("入力途中の内容は外部のページから戻っても復元され、投票後は破棄される", async ({
+  page,
+  browser,
+}) => {
+  const pollUrl = await createPollUrl(page);
+  const { context, page: participant } = await openAsParticipant(
+    browser,
+    pollUrl,
+  );
+  await participant.getByLabel("どちらでもいい").check();
+  await participant
+    .getByRole("article", { name: "炭火焼 たけ" })
+    .getByLabel("このお店に投票")
+    .check();
+  await participant.getByLabel("③ ニックネーム").fill("はなこ");
+
+  // 店舗の詳細を見に外部のページへ移動して戻る
+  await participant.goto("/about");
+  await participant.goBack();
+
+  await expect(participant.getByLabel("どちらでもいい")).toBeChecked();
+  await expect(
+    participant
+      .getByRole("article", { name: "炭火焼 たけ" })
+      .getByLabel("このお店に投票"),
+  ).toBeChecked();
+  await expect(participant.getByLabel("③ ニックネーム")).toHaveValue("はなこ");
+
+  await participant.getByRole("button", { name: "投票する" }).click();
+  await expect(participant.getByRole("status")).toHaveText("投票しました");
+  const pollId = new URL(pollUrl).pathname.split("/").at(-1);
+  expect(
+    await participant.evaluate(
+      (key) => localStorage.getItem(key),
+      `vote-draft:${pollId}`,
+    ),
+  ).toBeNull();
+  await context.close();
+});
