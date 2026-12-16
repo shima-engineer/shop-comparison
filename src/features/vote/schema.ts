@@ -27,3 +27,25 @@ export type VoteFormValues = z.output<typeof voteFormSchema>;
 export const submitVoteInputSchema = voteFormSchema.extend({
   pollId: pollIdSchema,
 });
+
+// 投票内容の変更（SP6）。変更できるのは時間帯とお店のみで、ニックネームは受け取らない
+export const changeVoteFormSchema = voteFormSchema.pick({
+  timeBand: true,
+  shopId: true,
+});
+
+export type ChangeVoteFormInput = z.input<typeof changeVoteFormSchema>;
+export type ChangeVoteFormValues = z.output<typeof changeVoteFormSchema>;
+
+export const updateVoteInputSchema = changeVoteFormSchema.extend({
+  pollId: pollIdSchema,
+});
+
+// ブラウザに一時保存する入力途中の内容（architecture.md 9章）。途中のため、どの項目も空でよい
+export const voteDraftSchema = z.object({
+  timeBand: z.enum(timeBands).optional(),
+  shopId: shopIdSchema.optional(),
+  nickname: z.string().max(100).optional(),
+});
+
+export type VoteDraft = z.infer<typeof voteDraftSchema>;

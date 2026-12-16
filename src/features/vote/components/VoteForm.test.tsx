@@ -1,9 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CandidateShop } from "@/features/shop/domain/candidateShop";
 import { toShopCardView } from "@/features/shop/domain/toShopCardView";
 import type { Shop } from "@/lib/shop";
+import type { VoteDraft } from "../schema";
 import { VoteForm } from "./VoteForm";
 
 const submitVote = vi.hoisted(() => vi.fn());
@@ -12,6 +13,8 @@ vi.mock("../actions", () => ({ submitVote }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const POLL_ID = "poll-id-0000000000000a";
+const DRAFT_KEY = `vote-draft:${POLL_ID}`;
+const onVoted = vi.fn();
 
 function available(shopId: string): CandidateShop {
   const shop: Shop = {
@@ -36,14 +39,19 @@ function available(shopId: string): CandidateShop {
   return { shopId, status: "available", card: toShopCardView(shop) };
 }
 
-function renderForm() {
+function renderForm(draft: VoteDraft | null = null) {
   render(
     <VoteForm
       pollId={POLL_ID}
       shops={[available("A1"), { shopId: "B1", status: "unavailable" }]}
+      draft={draft}
+      onVoted={onVoted}
     />,
   );
 }
+
+const savedDraft = (): unknown =>
+  JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null");
 
 async function fillForm(nickname = "たろう") {
   await userEvent.click(screen.getByLabelText("昼がいい"));
@@ -58,6 +66,11 @@ describe("VoteForm（SC-05 投票の入力）", () => {
   beforeEach(() => {
     submitVote.mockReset();
     router.refresh.mockReset();
+    onVoted.mockReset();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
   });
 
   it("AC6-1 未入力のまま押すと送信せず、各項目にエラーを表示して最初の項目へ移動する", async () => {
@@ -74,7 +87,7 @@ describe("VoteForm（SC-05 投票の入力）", () => {
     expect(submitVote).not.toHaveBeenCalled();
   });
 
-  it("選んだ時間帯・お店・ニックネームを送り、成功したら「投票しました」を表示して画面を更新する", async () => {
+  it("選んだ時間帯・お店・ニックネームを送り、成功したら入力途中の保存を破棄して完了を伝える", async () => {
     submitVote.mockResolvedValue({ ok: true, data: null });
     renderForm();
     await fillForm(" たろう ");
@@ -86,11 +99,30 @@ describe("VoteForm（SC-05 投票の入力）", () => {
       shopId: "A1",
       nickname: "たろう",
     });
-    expect(await screen.findByRole("status")).toHaveTextContent("投票しました");
-    expect(router.refresh).toHaveBeenCalled();
-    expect(
-      screen.queryByRole("button", { name: "投票する" }),
-    ).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(onVoted).toHaveBeenCalledTimes(1));
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+  });
+
+  it("入力途中の内容を投票ページごとに保存する", async () => {
+    renderForm();
+    await fillForm();
+
+    expect(savedDraft()).toEqual({
+      timeBand: "PREFER_LUNCH",
+      shopId: "A1",
+      nickname: "たろう",
+    });
+  });
+
+  it("保存していた入力途中の内容を復元する", () => {
+    renderForm({ timeBand: "EITHER", shopId: "B1", nickname: "はなこ" });
+
+    expect(screen.getByLabelText("どちらでもいい")).toBeChecked();
+    const card = screen.getByRole("article", {
+      name: "店舗情報を表示できないお店",
+    });
+    expect(within(card).getByLabelText("このお店に投票")).toBeChecked();
+    expect(screen.getByLabelText("③ ニックネーム")).toHaveValue("はなこ");
   });
 
   it("情報を取得できないお店も選べる", async () => {
@@ -158,7 +190,7 @@ describe("VoteForm（SC-05 投票の入力）", () => {
     await userEvent.click(screen.getByRole("button", { name: "再試行" }));
 
     expect(submitVote).toHaveBeenCalledTimes(2);
-    expect(await screen.findByRole("status")).toHaveTextContent("投票しました");
+    await vi.waitFor(() => expect(onVoted).toHaveBeenCalledTimes(1));
   });
 
   it("連打しても投票は1回だけ送る", async () => {
@@ -173,7 +205,7 @@ describe("VoteForm（SC-05 投票の入力）", () => {
     expect(button).toBeDisabled();
     expect(button).toHaveTextContent("送信中…");
     resolve({ ok: true, data: null });
-    expect(await screen.findByRole("status")).toBeInTheDocument();
+    await vi.waitFor(() => expect(onVoted).toHaveBeenCalledTimes(1));
     expect(submitVote).toHaveBeenCalledTimes(1);
   });
 });

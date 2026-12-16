@@ -5,6 +5,7 @@ import { getParticipantPoll } from "@/features/poll/queries";
 import { CreatedPollGate } from "@/features/poll-create/components/CreatedPollGate";
 import { CreatedPollScreen } from "@/features/poll-create/components/CreatedPollScreen";
 import { VoteScreen } from "@/features/vote/components/VoteScreen";
+import { getOwnAnswer } from "@/features/vote/queries";
 
 const NO_INDEX = { index: false, follow: false };
 
@@ -31,7 +32,10 @@ export async function generateMetadata({
 // 作成（poll-create）・投票（vote）・候補（candidates）は機能どうしで参照せず、ここで組み合わせる
 export default async function PollPage({ params }: PageProps<"/p/[pollId]">) {
   const { pollId } = await params;
-  const poll = await getParticipantPoll(pollId);
+  const [poll, answer] = await Promise.all([
+    getParticipantPoll(pollId),
+    getOwnAnswer(pollId),
+  ]);
   if (!poll) notFound();
 
   return (
@@ -43,7 +47,7 @@ export default async function PollPage({ params }: PageProps<"/p/[pollId]">) {
             <ClearCandidatesOnMount />
           </CreatedPollScreen>
         }
-        fallback={<VoteScreen poll={poll} />}
+        fallback={<VoteScreen poll={poll} answer={answer} />}
       />
     </main>
   );
