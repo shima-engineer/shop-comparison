@@ -1,3 +1,4 @@
+import { ExternalLinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShopsLoadError } from "@/features/poll/components/ShopsLoadError";
 
@@ -20,6 +21,9 @@ export function ReservationSection({ pageUrl }: Props) {
           <Button asChild className="w-full">
             <a href={pageUrl} target="_blank" rel="noreferrer noopener">
               ホットペッパーで予約・詳細を見る
+              {/* 別タブで開くことを、見た目はアイコン、読み上げは文言で伝える（SP8） */}
+              <ExternalLinkIcon aria-hidden="true" />
+              <span className="sr-only">（別タブで開きます）</span>
             </a>
           </Button>
         </>

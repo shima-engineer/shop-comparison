@@ -353,11 +353,11 @@ describe("AdminScreen（SC-04 管理）", () => {
       expect(reservation).toHaveTextContent(
         "電話番号・ネット予約はホットペッパーの店舗ページで確認できます",
       );
-      expect(
-        within(reservation).getByRole("link", {
-          name: "ホットペッパーで予約・詳細を見る",
-        }),
-      ).toHaveAttribute("href", PAGE_URL);
+      const link = within(reservation).getByRole("link", {
+        name: "ホットペッパーで予約・詳細を見る（別タブで開きます）",
+      });
+      expect(link).toHaveAttribute("href", PAGE_URL);
+      expect(link).toHaveAttribute("target", "_blank");
       expect(reservation).toHaveTextContent(
         "空席・予約: 未確認（お店にご確認ください）",
       );
@@ -377,6 +377,22 @@ describe("AdminScreen（SC-04 管理）", () => {
       expect(
         within(decisionSection()).getByRole("link", { name: "LINEで送る" }),
       ).toBeInTheDocument();
+    });
+
+    it("AC5-6 決め直して別の店の内容が届くと、決定告知文も新しい店の内容になる", () => {
+      const { rerender } = render(
+        <AdminScreen adminToken={ADMIN_TOKEN} poll={decidedPoll()} />,
+      );
+      rerender(
+        <AdminScreen
+          adminToken={ADMIN_TOKEN}
+          poll={decidedPoll({ decidedShopId: "A" })}
+        />,
+      );
+
+      const text = within(decisionSection()).getByLabelText("決定の告知文");
+      expect(text).toHaveDisplayValue(/架空店A/);
+      expect(text).not.toHaveDisplayValue(/架空店B/);
     });
 
     it("参加者への共有は折りたたみ、「自分も投票する」は表示しない", () => {
@@ -410,7 +426,7 @@ describe("AdminScreen（SC-04 管理）", () => {
       );
       expect(
         within(reservation).queryByRole("link", {
-          name: "ホットペッパーで予約・詳細を見る",
+          name: /ホットペッパーで予約・詳細を見る/,
         }),
       ).not.toBeInTheDocument();
       expect(

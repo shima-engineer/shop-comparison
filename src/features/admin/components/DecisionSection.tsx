@@ -29,7 +29,9 @@ export function DecisionSection({ title, card }: Props) {
             <h3 id="decision-share-heading" className="font-bold">
               決定をLINEで知らせる
             </h3>
+            {/* 決め直しは画面の再読み込みなしで反映されるため、店が変わったら編集欄を作り直して新しい告知文にする（AC5-6） */}
             <ShareTextBox
+              key={card.id}
               label="決定の告知文"
               initialText={buildDecisionText(title, card)}
             />

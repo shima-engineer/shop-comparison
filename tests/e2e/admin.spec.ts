@@ -173,7 +173,7 @@ test("AC7-6・AC7-7 幹事が締め切ると参加者は投票できず、再開
   ).toBeVisible();
   const reservation = decision.getByRole("region", { name: "予約する" });
   await expect(
-    reservation.getByRole("link", { name: "ホットペッパーで予約・詳細を見る" }),
+    reservation.getByRole("link", { name: /ホットペッパーで予約・詳細を見る/ }),
   ).toHaveAttribute("href", "https://example.com/mock-shops/MOCK000005");
   await expect(
     reservation.getByText("空席・予約: 未確認（お店にご確認ください）"),
@@ -188,7 +188,7 @@ test("AC7-6・AC7-7 幹事が締め切ると参加者は投票できず、再開
     .click();
   await page.getByRole("button", { name: "決定する" }).click();
   await expect(page.getByText("和食 さくらに決定しました")).toBeVisible();
-  await page.reload();
+  // 再読み込みせずに、決め直しの結果が告知文へ反映されることを確認する
   await expect(decision.getByLabel("決定の告知文")).toHaveValue(
     /和食 さくら[\s\S]*https:\/\/example\.com\/mock-shops\/MOCK000003/,
   );
