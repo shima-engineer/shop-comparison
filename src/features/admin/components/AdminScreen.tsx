@@ -4,6 +4,7 @@ import type { AdminPoll } from "../queries";
 import { AdminFeedbackMessage } from "./AdminFeedbackMessage";
 import { AdminFeedbackProvider } from "./AdminFeedbackProvider";
 import { AdminSummary } from "./AdminSummary";
+import { DecisionSection } from "./DecisionSection";
 import { DecideShopButton } from "./DecideShopButton";
 import { ReceptionSection } from "./ReceptionSection";
 import { RespondentNames } from "./RespondentNames";
@@ -17,9 +18,25 @@ type Props = {
   poll: AdminPoll;
 };
 
-// SC-04 管理（幹事用）。決定後の告知・予約欄は #20 で追加する
+// SC-04 管理（幹事用）
 export function AdminScreen({ adminToken, poll }: Props) {
   const hasAnswers = poll.answerCount > 0;
+  const decidedTally = poll.shopTallies.find(
+    (tally) => tally.shopId === poll.decidedShopId,
+  );
+  // 決定後は告知・予約が主になるため、参加者への共有は折りたたむ（SC-04c）
+  const shareSection = decidedTally ? (
+    <details className="rounded-md border p-3">
+      <summary className="cursor-pointer font-bold">
+        参加者に共有（参加者用URL・依頼文）
+      </summary>
+      <div className="mt-3">
+        <ShareSection poll={poll} />
+      </div>
+    </details>
+  ) : (
+    <ShareSection poll={poll} />
+  );
 
   return (
     <AdminFeedbackProvider>
@@ -33,6 +50,9 @@ export function AdminScreen({ adminToken, poll }: Props) {
         <AdminFeedbackMessage />
         <AdminSummary poll={poll} />
         {poll.shops ? null : <ShopsLoadError />}
+        {decidedTally ? (
+          <DecisionSection title={poll.title} card={decidedTally.card} />
+        ) : null}
 
         {hasAnswers ? (
           <>
@@ -82,7 +102,7 @@ export function AdminScreen({ adminToken, poll }: Props) {
               </h2>
               <RespondentNames names={poll.respondentNames} />
             </section>
-            <ShareSection poll={poll} />
+            {shareSection}
           </>
         ) : (
           <>
@@ -92,18 +112,20 @@ export function AdminScreen({ adminToken, poll }: Props) {
             >
               まだ回答がありません。参加者用URLを共有しましょう
             </p>
-            <ShareSection poll={poll} />
+            {shareSection}
           </>
         )}
 
         <ReceptionSection adminToken={adminToken} state={poll.state} />
 
-        <Link
-          href={`/p/${poll.pollId}`}
-          className="block rounded-md border p-3 text-sm font-medium"
-        >
-          自分も投票する ›
-        </Link>
+        {decidedTally ? null : (
+          <Link
+            href={`/p/${poll.pollId}`}
+            className="block rounded-md border p-3 text-sm font-medium"
+          >
+            自分も投票する ›
+          </Link>
+        )}
       </div>
     </AdminFeedbackProvider>
   );

@@ -14,7 +14,7 @@ vi.mock("../actions", () => ({
 
 const ADMIN_TOKEN = "a".repeat(43);
 
-function card(shopId: string) {
+function card(shopId: string, pageUrl: string | null = null) {
   const shop: Shop = {
     id: shopId,
     name: `架空店${shopId}`,
@@ -32,7 +32,7 @@ function card(shopId: string) {
     freeDrink: null,
     open: null,
     close: null,
-    pageUrl: null,
+    pageUrl,
   };
   return toShopCardView(shop);
 }
@@ -319,5 +319,156 @@ describe("AdminScreen（SC-04 管理）", () => {
     expect(
       screen.getByRole("button", { name: "受付を締め切る" }),
     ).toBeInTheDocument();
+  });
+
+  describe("決定後（SC-04c）", () => {
+    const PAGE_URL = "https://www.hotpepper.jp/strB/";
+    const decidedPoll = (override: Partial<AdminPoll> = {}) =>
+      poll({
+        state: "decided",
+        decidedShopId: "B",
+        shopTallies: [
+          tally({
+            shopId: "B",
+            position: 2,
+            votes: 3,
+            card: card("B", PAGE_URL),
+          }),
+          tally({ shopId: "A", position: 1, votes: 2 }),
+        ],
+        ...override,
+      });
+    const decisionSection = () =>
+      screen.getByRole("region", { name: "このお店に決定しました" });
+
+    it("AC8-1・AC8-2 決定店のカードと「予約する」欄（電話ボタンなし・ホットペッパーへの案内・空席未確認）を表示する", () => {
+      render(<AdminScreen adminToken={ADMIN_TOKEN} poll={decidedPoll()} />);
+
+      expect(
+        within(decisionSection()).getByRole("article", { name: "架空店B" }),
+      ).toBeInTheDocument();
+      const reservation = within(decisionSection()).getByRole("region", {
+        name: "予約する",
+      });
+      expect(reservation).toHaveTextContent(
+        "電話番号・ネット予約はホットペッパーの店舗ページで確認できます",
+      );
+      const link = within(reservation).getByRole("link", {
+        name: "ホットペッパーで予約・詳細を見る（別タブで開きます）",
+      });
+      expect(link).toHaveAttribute("href", PAGE_URL);
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(reservation).toHaveTextContent(
+        "空席・予約: 未確認（お店にご確認ください）",
+      );
+      expect(
+        within(reservation).queryByRole("link", { name: /電話/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("AC5-6 決定告知文に決定店の店名と店舗URLを含み、管理URLを含まない", () => {
+      render(<AdminScreen adminToken={ADMIN_TOKEN} poll={decidedPoll()} />);
+
+      const text = within(decisionSection()).getByLabelText("決定の告知文");
+      expect(text).toHaveDisplayValue(/【12\/5 同期ごはん】お店が決まりました/);
+      expect(text).toHaveDisplayValue(/架空店B/);
+      expect(text).toHaveDisplayValue(/https:\/\/www\.hotpepper\.jp\/strB\//);
+      expect(text).not.toHaveDisplayValue(/\/admin\//);
+      expect(
+        within(decisionSection()).getByRole("link", { name: "LINEで送る" }),
+      ).toBeInTheDocument();
+    });
+
+    it("AC5-6 決め直して別の店の内容が届くと、決定告知文も新しい店の内容になる", () => {
+      const { rerender } = render(
+        <AdminScreen adminToken={ADMIN_TOKEN} poll={decidedPoll()} />,
+      );
+      rerender(
+        <AdminScreen
+          adminToken={ADMIN_TOKEN}
+          poll={decidedPoll({ decidedShopId: "A" })}
+        />,
+      );
+
+      const text = within(decisionSection()).getByLabelText("決定の告知文");
+      expect(text).toHaveDisplayValue(/架空店A/);
+      expect(text).not.toHaveDisplayValue(/架空店B/);
+    });
+
+    it("参加者への共有は折りたたみ、「自分も投票する」は表示しない", () => {
+      render(<AdminScreen adminToken={ADMIN_TOKEN} poll={decidedPoll()} />);
+
+      const details = screen
+        .getByText("参加者に共有（参加者用URL・依頼文）")
+        .closest("details");
+      expect(details).not.toBeNull();
+      expect(details).not.toHaveAttribute("open");
+      expect(
+        screen.queryByRole("link", { name: "自分も投票する ›" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("店舗URLを取得できなければ、予約のボタンの代わりに再試行を出し、告知文からURLの行を省く", () => {
+      render(
+        <AdminScreen
+          adminToken={ADMIN_TOKEN}
+          poll={decidedPoll({
+            shopTallies: [tally({ shopId: "B", votes: 3 })],
+          })}
+        />,
+      );
+
+      const reservation = within(decisionSection()).getByRole("region", {
+        name: "予約する",
+      });
+      expect(within(reservation).getByRole("alert")).toHaveTextContent(
+        "お店の情報を取得できませんでした",
+      );
+      expect(
+        within(reservation).queryByRole("link", {
+          name: /ホットペッパーで予約・詳細を見る/,
+        }),
+      ).not.toBeInTheDocument();
+      expect(
+        within(decisionSection()).getByLabelText("決定の告知文"),
+      ).not.toHaveDisplayValue(/▼お店の情報/);
+    });
+
+    it("決定店の情報を取得できなければ、カード・予約欄・告知文の代わりに再試行を出す", () => {
+      render(
+        <AdminScreen
+          adminToken={ADMIN_TOKEN}
+          poll={decidedPoll({
+            shopTallies: [tally({ shopId: "B", votes: 3, card: null })],
+          })}
+        />,
+      );
+
+      expect(within(decisionSection()).getByRole("alert")).toHaveTextContent(
+        "お店の情報を取得できませんでした",
+      );
+      expect(
+        within(decisionSection()).queryByRole("region", { name: "予約する" }),
+      ).not.toBeInTheDocument();
+      expect(
+        within(decisionSection()).queryByLabelText("決定の告知文"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("AC8-3 決定前は「決定」セクションと「予約する」欄を表示しない", () => {
+      render(
+        <AdminScreen
+          adminToken={ADMIN_TOKEN}
+          poll={poll({ state: "closed" })}
+        />,
+      );
+
+      expect(
+        screen.queryByRole("region", { name: "このお店に決定しました" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "予約する" }),
+      ).not.toBeInTheDocument();
+    });
   });
 });
