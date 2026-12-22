@@ -166,12 +166,32 @@ test("AC7-6・AC7-7 幹事が締め切ると参加者は投票できず、再開
   await expect(page.getByText("焼肉 ひのでに決定しました")).toBeVisible();
   await expect(page.getByText("決定済み")).toBeVisible();
 
+  // AC8-1・AC5-6 決定店のカード・「予約する」欄・決定告知文
+  const decision = page.getByRole("region", { name: "このお店に決定しました" });
+  await expect(
+    decision.getByRole("article", { name: "焼肉 ひので" }),
+  ).toBeVisible();
+  const reservation = decision.getByRole("region", { name: "予約する" });
+  await expect(
+    reservation.getByRole("link", { name: "ホットペッパーで予約・詳細を見る" }),
+  ).toHaveAttribute("href", "https://example.com/mock-shops/MOCK000005");
+  await expect(
+    reservation.getByText("空席・予約: 未確認（お店にご確認ください）"),
+  ).toBeVisible();
+  await expect(decision.getByLabel("決定の告知文")).toHaveValue(
+    /焼肉 ひので[\s\S]*https:\/\/example\.com\/mock-shops\/MOCK000005/,
+  );
+
   await tally
     .getByRole("article", { name: "和食 さくら" })
     .getByRole("button", { name: "この店に決め直す" })
     .click();
   await page.getByRole("button", { name: "決定する" }).click();
   await expect(page.getByText("和食 さくらに決定しました")).toBeVisible();
+  await page.reload();
+  await expect(decision.getByLabel("決定の告知文")).toHaveValue(
+    /和食 さくら[\s\S]*https:\/\/example\.com\/mock-shops\/MOCK000003/,
+  );
 
   const after = await browser.newContext();
   const afterPage = await after.newPage();
@@ -183,5 +203,9 @@ test("AC7-6・AC7-7 幹事が締め切ると参加者は投票できず、再開
   await expect(
     decided.getByRole("article", { name: "和食 さくら" }),
   ).toBeVisible();
+  // AC8-3 参加者用URLには「予約する」欄を出さない
+  await expect(afterPage.getByRole("region", { name: "予約する" })).toHaveCount(
+    0,
+  );
   await after.close();
 });
