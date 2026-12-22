@@ -121,3 +121,67 @@ test("管理トークンが一致しない・形式が違う管理URLは「ペ�
     page.getByText("このページは存在しないか、期限が切れています"),
   ).toBeVisible();
 });
+
+test("AC7-6・AC7-7 幹事が締め切ると参加者は投票できず、再開すると投票でき、決定・決め直しすると参加者用URLに決定店が表示される", async ({
+  page,
+  browser,
+}) => {
+  const { pollUrl, adminUrl } = await createPoll(page);
+  await page.goto(adminUrl);
+
+  await page.getByRole("button", { name: "受付を締め切る" }).click();
+  await expect(
+    page.getByRole("alertdialog", { name: "受付を締め切りますか？" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "締め切る" }).click();
+  await expect(page.getByText("受付を締め切りました")).toBeVisible();
+  await expect(page.getByText("締切", { exact: true })).toBeVisible();
+
+  const participant = await browser.newContext();
+  const participantPage = await participant.newPage();
+  await participantPage.goto(pollUrl);
+  await expect(
+    participantPage.getByText("受付は締め切られました"),
+  ).toBeVisible();
+  await expect(
+    participantPage.getByRole("button", { name: "投票する" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("button", { name: "受付を再開する" }).click();
+  await page.getByRole("button", { name: "再開する" }).click();
+  await expect(page.getByText("受付を再開しました")).toBeVisible();
+  await participant.close();
+  await voteAs(browser, pollUrl, "焼肉 ひので", "夜がいい", "ゆう");
+
+  await page.getByRole("button", { name: "更新" }).click();
+  const tally = page.getByRole("region", { name: "お店ごとの集計（票数順）" });
+  await tally
+    .getByRole("article", { name: "焼肉 ひので" })
+    .getByRole("button", { name: "このお店に決定" })
+    .click();
+  await expect(
+    page.getByRole("alertdialog", { name: "焼肉 ひのでに決定しますか？" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "決定する" }).click();
+  await expect(page.getByText("焼肉 ひのでに決定しました")).toBeVisible();
+  await expect(page.getByText("決定済み")).toBeVisible();
+
+  await tally
+    .getByRole("article", { name: "和食 さくら" })
+    .getByRole("button", { name: "この店に決め直す" })
+    .click();
+  await page.getByRole("button", { name: "決定する" }).click();
+  await expect(page.getByText("和食 さくらに決定しました")).toBeVisible();
+
+  const after = await browser.newContext();
+  const afterPage = await after.newPage();
+  await afterPage.goto(pollUrl);
+  const decided = afterPage.getByRole("region", {
+    name: "このお店に決まりました",
+  });
+  await expect(decided.getByRole("article")).toHaveCount(1);
+  await expect(
+    decided.getByRole("article", { name: "和食 さくら" }),
+  ).toBeVisible();
+  await after.close();
+});
