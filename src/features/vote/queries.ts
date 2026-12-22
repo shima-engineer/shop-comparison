@@ -4,7 +4,7 @@ import { pollIdSchema } from "@/features/poll/schema";
 import { hashToken } from "@/server/auth/tokens";
 import { readVoterToken } from "@/server/auth/voterTokenCookie";
 import { findOwnAnswer } from "@/server/polls/findOwnAnswer";
-import type { TimeBand } from "./domain/timeBands";
+import type { TimeBand } from "@/features/poll/domain/timeBands";
 
 // このブラウザで投票した本人の回答（SC-05「投票済み」）。他の回答者の情報・票数は含めない（AC6-5）
 export type OwnAnswer = {

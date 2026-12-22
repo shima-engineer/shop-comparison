@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { CandidateShop } from "@/features/shop/domain/candidateShop";
-import { timeBandLabels } from "../domain/timeBands";
+import { timeBandLabels } from "@/features/poll/domain/timeBands";
 import type { OwnAnswer as OwnAnswerData } from "../queries";
 import { UNAVAILABLE_SHOP_MESSAGE } from "./CandidateShopList";
 
