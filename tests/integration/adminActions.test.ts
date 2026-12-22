@@ -21,6 +21,7 @@ vi.mock("next/headers", () => ({
 vi.mock("next/server", () => ({ connection: async () => {} }));
 
 const db = getDb();
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const SHOPS = ["MOCK000001", "MOCK000003", "MOCK000005"];
 
 async function createAdminPoll(seed: string) {
@@ -182,5 +183,24 @@ describe("closePoll・reopenPoll・decidePoll（締切・再開・決定）", ()
       ok: false,
       error: { code: "NOT_FOUND" },
     });
+  });
+
+  it("締切と投票が同時に届き、締切が先にロックを取った場合、投票は登録されない", async () => {
+    const { pollId, adminToken } = await createAdminPoll("action-race");
+
+    // 先に行ロックを取っておき、締切 → 投票の順にロックを待たせてから解放する
+    const holder = db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM polls WHERE id = ${pollId} FOR UPDATE`;
+      await wait(500);
+    });
+    await wait(100);
+    const closing = closePoll({ adminToken });
+    await wait(100);
+    const voting = vote(pollId, "たろう");
+    const [, closed, voted] = await Promise.all([holder, closing, voting]);
+
+    expect(closed).toEqual({ ok: true, data: null });
+    expect(voted).toMatchObject({ ok: false, error: { code: "CLOSED" } });
+    expect(await db.answer.count({ where: { pollId } })).toBe(0);
   });
 });

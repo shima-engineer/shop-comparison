@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ErrorMessage } from "@/components/feedback/ErrorMessage";
 import {
   AlertDialog,
@@ -16,6 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/actionResult";
 import { useAdminFeedback } from "../hooks/useAdminFeedback";
+
+const REFRESH_ERROR_CODES: string[] = ["VALIDATION", "NOT_FOUND"];
 
 const NETWORK_ERROR_MESSAGE =
   "通信できませんでした。電波の良い場所で再試行してください";
@@ -46,14 +48,9 @@ export function ConfirmActionButton({
   const { showMessage } = useAdminFeedback();
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
-  const [isDone, setIsDone] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isDone) router.refresh();
-  }, [isDone, router]);
-
-  async function run() {
+  async function runAction() {
     if (isPending) return;
     setIsPending(true);
     setErrorMessage(null);
@@ -61,12 +58,14 @@ export function ConfirmActionButton({
       const response = await action(input);
       if (!response.ok) {
         setErrorMessage(response.error.message);
+        // 別のタブで操作済み・期限切れなどは、最新の状態の画面に切り替える
+        if (REFRESH_ERROR_CODES.includes(response.error.code)) router.refresh();
         return;
       }
       setIsOpen(false);
       showMessage(successMessage);
       window.scrollTo({ top: 0 });
-      setIsDone(true);
+      router.refresh();
     } catch {
       setErrorMessage(NETWORK_ERROR_MESSAGE);
     } finally {
@@ -93,11 +92,18 @@ export function ConfirmActionButton({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         {errorMessage ? (
-          <ErrorMessage message={errorMessage} onRetry={() => void run()} />
+          <ErrorMessage
+            message={errorMessage}
+            onRetry={() => void runAction()}
+          />
         ) : null}
         <AlertDialogFooter>
           {/* 失敗時にダイアログを閉じずにエラーを表示するため、自動で閉じる AlertDialogAction は使わない */}
-          <Button type="button" disabled={isPending} onClick={() => void run()}>
+          <Button
+            type="button"
+            disabled={isPending}
+            onClick={() => void runAction()}
+          >
             {isPending ? "処理中…" : confirmLabel}
           </Button>
           <AlertDialogCancel disabled={isPending}>キャンセル</AlertDialogCancel>

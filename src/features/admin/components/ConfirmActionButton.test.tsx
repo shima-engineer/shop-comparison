@@ -101,4 +101,34 @@ describe("ConfirmActionButton（M-02 確認ダイアログ）", () => {
       "通信できませんでした。電波の良い場所で再試行してください",
     );
   });
+
+  it("別のタブで操作済みなど現在の状態でできない操作なら、エラーを表示して画面を最新にする", async () => {
+    action.mockResolvedValue({
+      ok: false,
+      error: {
+        code: "VALIDATION",
+        message: "現在の状態ではこの操作はできません。画面を更新してください",
+      },
+    });
+    renderButton();
+    await openDialog();
+    await userEvent.click(screen.getByRole("button", { name: "締め切る" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "現在の状態ではこの操作はできません。画面を更新してください",
+    );
+    expect(router.refresh).toHaveBeenCalled();
+  });
+
+  it("同じボタンで2回成功しても、そのたびに画面を最新にする", async () => {
+    action.mockResolvedValue({ ok: true, data: null });
+    renderButton();
+    for (let count = 1; count <= 2; count += 1) {
+      await openDialog();
+      await userEvent.click(screen.getByRole("button", { name: "締め切る" }));
+      await vi.waitFor(() =>
+        expect(router.refresh).toHaveBeenCalledTimes(count),
+      );
+    }
+  });
 });

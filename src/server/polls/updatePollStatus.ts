@@ -5,7 +5,7 @@ import type { Prisma } from "../generated/prisma/client";
 
 export type PollStatusResult = "updated" | "not_found" | "invalid_state";
 
-export type DecidePollResult = PollStatusResult | "not_candidate";
+export type DecidePollResult = "updated" | "not_found" | "not_candidate";
 
 type LockedPoll = {
   id: string;
