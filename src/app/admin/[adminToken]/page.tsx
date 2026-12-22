@@ -25,7 +25,7 @@ export default async function AdminPage({
 
   return (
     <main className="mx-auto w-full max-w-md space-y-4 p-4">
-      <AdminScreen poll={poll} />
+      <AdminScreen adminToken={adminToken} poll={poll} />
     </main>
   );
 }

@@ -1,13 +1,16 @@
+import type { ReactNode } from "react";
 import { ShopCard } from "@/features/shop/components/ShopCard";
 import { UnavailableShopCard } from "@/features/shop/components/UnavailableShopCard";
 import type { ShopTally } from "../queries";
 
 type Props = {
   tallies: ShopTally[];
+  // 「このお店に決定」などの操作は外から差し込む（CLAUDE.md 5章）
+  renderAction?: (tally: ShopTally) => ReactNode;
 };
 
 // SC-04 ④お店ごとの集計（票数順）。票数・同票・参加できない可能性（SP7）
-export function ShopTallyList({ tallies }: Props) {
+export function ShopTallyList({ tallies, renderAction }: Props) {
   return (
     <ol className="space-y-3">
       {tallies.map((tally) => {
@@ -26,6 +29,7 @@ export function ShopTallyList({ tallies }: Props) {
                 {risk}
               </p>
             ))}
+            {renderAction?.(tally)}
           </div>
         );
         return (
