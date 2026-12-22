@@ -1,5 +1,5 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
-import { timeBandLabels, timeBands } from "../domain/timeBands";
+import { timeBandLabels, timeBands } from "@/features/poll/domain/timeBands";
 
 type Props = {
   registration: UseFormRegisterReturn<"timeBand">;

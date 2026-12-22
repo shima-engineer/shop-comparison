@@ -2,7 +2,7 @@ import { z } from "zod";
 import { pollIdSchema } from "@/features/poll/schema";
 import { shopIdSchema } from "@/features/shop/schema";
 import { countCharacters } from "./domain/normalizeNickname";
-import { timeBands } from "./domain/timeBands";
+import { timeBands } from "@/features/poll/domain/timeBands";
 
 export const NICKNAME_MAX_LENGTH = 10;
 

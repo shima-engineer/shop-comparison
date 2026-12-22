@@ -1,0 +1,123 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+// 固定データ（src/server/hotpepper/mockData.ts）の架空店舗で投票ページを作り、参加者用URLと管理URLを返す
+async function createPoll(page: Page) {
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "candidates",
+      JSON.stringify({
+        shopIds: ["MOCK000001", "MOCK000003", "MOCK000005"],
+        updatedAt: Date.now(),
+      }),
+    ),
+  );
+  await page.goto("/new");
+  await page.getByLabel(/タイトル/).fill("12/5 同期ごはん");
+  await page.getByLabel(/参加予定人数/).fill("6");
+  await page.getByRole("button", { name: "投票ページを作る" }).click();
+  await expect(
+    page.getByRole("heading", { name: "投票ページができました" }),
+  ).toBeVisible();
+  const adminUrl = page.getByLabel("幹事用URL", { exact: true });
+  await expect(adminUrl).toHaveValue(/\/admin\/[A-Za-z0-9_-]{43}$/);
+  return { pollUrl: page.url(), adminUrl: await adminUrl.inputValue() };
+}
+
+// 参加者は別の端末（Cookie・保存領域なし）で投票する
+async function voteAs(
+  browser: Browser,
+  pollUrl: string,
+  shopName: string,
+  timeBand: string,
+  nickname: string,
+) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(pollUrl);
+  await page.getByLabel(timeBand, { exact: true }).check();
+  await page
+    .getByRole("article", { name: shopName })
+    .getByLabel("このお店に投票")
+    .check();
+  await page.getByLabel("③ ニックネーム").fill(nickname);
+  await page.getByRole("button", { name: "投票する" }).click();
+  await expect(page.getByRole("status")).toHaveText("投票しました");
+  await context.close();
+}
+
+test("幹事が管理URLを開くと、回答0件の案内と共有欄が表示され、参加者用URLの依頼文に管理URLは含まれない", async ({
+  page,
+}) => {
+  const { pollUrl, adminUrl } = await createPoll(page);
+
+  await page.goto(adminUrl);
+
+  await expect(
+    page.getByText("幹事用ページ（他の人に送らないでください）"),
+  ).toBeVisible();
+  await expect(page.getByText("回答 0/6人")).toBeVisible();
+  await expect(
+    page.getByText("まだ回答がありません。参加者用URLを共有しましょう"),
+  ).toBeVisible();
+  const invitation = page.getByLabel("投票の依頼文");
+  expect(await invitation.inputValue()).toContain(pollUrl);
+  expect(await invitation.inputValue()).not.toContain("/admin/");
+  await expect(
+    page.getByRole("link", { name: "自分も投票する ›" }),
+  ).toHaveAttribute("href", new URL(pollUrl).pathname);
+});
+
+test("AC7-5・AC7-9 開いたままの管理画面は参加者が投票しても変わらず、「更新」で票数・時間帯・名前が反映され、各人の選択内容は通信に含まれない", async ({
+  page,
+  browser,
+}) => {
+  const { pollUrl, adminUrl } = await createPoll(page);
+  await voteAs(browser, pollUrl, "焼肉 ひので", "昼しか行けない", "ゆう");
+  await page.goto(adminUrl);
+  await expect(page.getByText("回答 1/6人")).toBeVisible();
+
+  await voteAs(browser, pollUrl, "和食 さくら", "夜しか行けない", "たろう");
+  await expect(page.getByText("回答 1/6人")).toBeVisible();
+
+  const responses: string[] = [];
+  page.on("response", async (response) => {
+    responses.push(await response.text().catch(() => ""));
+  });
+  await page.getByRole("button", { name: "更新" }).click();
+
+  await expect(page.getByText("回答 2/6人")).toBeVisible();
+  await expect(
+    page.getByText(
+      "昼しか行けない人と夜しか行けない人がいます。どちらかの時間帯では全員がそろいません",
+    ),
+  ).toBeVisible();
+  const yakiniku = page
+    .getByRole("region", { name: "お店ごとの集計（票数順）" })
+    .getByRole("article", { name: "焼肉 ひので" });
+  await expect(yakiniku).toContainText("1票");
+  await expect(yakiniku).toContainText("同票");
+  await expect(yakiniku).toContainText("昼しか行けない1人が参加できない可能性");
+  await expect(
+    page.getByRole("region", { name: "回答した人（名前のみ）" }),
+  ).toContainText("たろう、ゆう（五十音順）");
+
+  // 名前は回答者一覧に1回だけ現れ、店舗・時間帯と組にしたデータは送られない
+  const body = responses.join("\n");
+  expect(body).not.toMatch(/"nickname"/);
+  expect(body).not.toMatch(/"timeBand"\s*:\s*"LUNCH_ONLY"/);
+});
+
+test("管理トークンが一致しない・形式が違う管理URLは「ページが見つかりません」", async ({
+  page,
+}) => {
+  await page.goto(`/admin/${"A".repeat(43)}`);
+  await expect(
+    page.getByText("このページは存在しないか、期限が切れています"),
+  ).toBeVisible();
+
+  await page.goto("/admin/short");
+  await expect(
+    page.getByText("このページは存在しないか、期限が切れています"),
+  ).toBeVisible();
+});
