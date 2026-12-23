@@ -20,7 +20,6 @@ vi.mock("next/headers", () => ({
 vi.mock("next/server", () => ({ connection: async () => {} }));
 
 const db = getDb();
-const BASE_URL = "http://localhost:3000";
 
 async function createdPoll(title: string) {
   const result = await createPoll({
@@ -61,8 +60,20 @@ describe("getRecentPolls（最近作った投票）", () => {
       {
         title: "12/5 同期ごはん",
         state: "open",
-        adminUrl: `${BASE_URL}/admin/${token}`,
+        adminPath: `/admin/${token}`,
       },
+    ]);
+  });
+
+  it("新しく作った投票ページを上にして返す", async () => {
+    await createdPoll("1つ目");
+    await createdPoll("2つ目");
+    await createdPoll("3つ目");
+
+    expect((await getRecentPolls()).map((poll) => poll.title)).toEqual([
+      "3つ目",
+      "2つ目",
+      "1つ目",
     ]);
   });
 

@@ -1,7 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
 import { toPollState, type PollState } from "@/features/poll/domain/pollState";
-import { getServerEnv } from "@/lib/env";
 import { readAdminTokens } from "@/server/auth/adminTokensCookie";
 import { hashToken } from "@/server/auth/tokens";
 import { findRecentPolls } from "@/server/polls/findRecentPolls";
@@ -10,7 +9,8 @@ import { findRecentPolls } from "@/server/polls/findRecentPolls";
 export type RecentPoll = {
   title: string;
   state: PollState;
-  adminUrl: string;
+  // 同じサイト内の画面遷移にするため、ドメインを含まないパス
+  adminPath: string;
 };
 
 // この端末の HttpOnly Cookie にある管理トークンから、期限内の投票ページを返す（SP4・architecture.md 7章）
@@ -25,17 +25,18 @@ export async function getRecentPolls(): Promise<RecentPoll[]> {
       tokens.map((token) => [hashToken(token), token]),
     );
     const polls = await findRecentPolls([...tokensByHash.keys()], new Date());
-    return polls.flatMap((poll) => {
-      const token = tokensByHash.get(poll.adminTokenHash);
-      if (!token) return [];
+    const pollsByHash = new Map(
+      polls.map((poll) => [poll.adminTokenHash, poll]),
+    );
+    // Cookie は古い順に並ぶため、逆順にして新しく作ったものを上にする（ユーザー承認 #21）
+    return tokens.toReversed().flatMap((token) => {
+      const poll = pollsByHash.get(hashToken(token));
+      if (!poll) return [];
       return [
         {
           title: poll.title,
           state: toPollState(poll.status, poll.decidedShopId),
-          adminUrl: new URL(
-            `/admin/${token}`,
-            getServerEnv().APP_BASE_URL,
-          ).toString(),
+          adminPath: `/admin/${token}`,
         },
       ];
     });
