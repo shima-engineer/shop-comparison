@@ -82,7 +82,6 @@ test("幹事の流れ: 検索→候補選択→作成→共有文→管理→締
 
   await page.goto(adminUrl);
   await page.getByRole("button", { name: "更新" }).click();
-  await page.waitForTimeout(1000);
   await expect(page.getByText("回答 2/2人")).toBeVisible();
 
   await page.getByRole("button", { name: "受付を締め切る" }).click();
