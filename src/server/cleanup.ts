@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "./db";
+import { POLL_CREATION_WINDOW_MS } from "./rateLimit";
 
 export type CleanupResult = {
   deletedPolls: number;
@@ -10,9 +11,12 @@ export type CleanupResult = {
 // 利用イベントは個人情報を含まないため削除しない（database.md 10章）
 export async function deleteExpiredData(now: Date): Promise<CleanupResult> {
   const [polls, creationLogs] = await getDb().$transaction([
-    getDb().poll.deleteMany({ where: { expiresAt: { lt: now } } }),
+    // 読み取り時は expires_at > now を存在とみなすため、その補集合（期限ちょうどを含む）を削除する（database.md 10章）
+    getDb().poll.deleteMany({ where: { expiresAt: { lte: now } } }),
     getDb().pollCreationLog.deleteMany({
-      where: { createdAt: { lt: new Date(now.getTime() - 60 * 60 * 1000) } },
+      where: {
+        createdAt: { lt: new Date(now.getTime() - POLL_CREATION_WINDOW_MS) },
+      },
     }),
   ]);
   return {

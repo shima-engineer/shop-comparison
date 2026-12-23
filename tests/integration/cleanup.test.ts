@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/cron/cleanup/route";
 import { getParticipantPoll } from "@/features/poll/queries";
+import { deleteExpiredData } from "@/server/cleanup";
 import { getDb } from "@/server/db";
 import { createAnswer, createPoll } from "./fixtures";
 
@@ -99,5 +100,26 @@ describe("90日削除（/api/cron/cleanup）", () => {
     });
     expect(await db.pollCreationLog.count()).toBe(1);
     expect(await db.usageEvent.count()).toBe(1);
+  });
+
+  it("期限ちょうどの投票ページは削除し、期限の1ミリ秒前なら残す（読み取り時の expires_at > now と同じ境目）", async () => {
+    const now = new Date();
+    const createdAt = new Date(now.getTime() - 91 * DAY_MS);
+    const atLimitId = await createPoll("cleanup-at-limit");
+    const beforeLimitId = await createPoll("cleanup-before-limit");
+    await db.poll.update({
+      where: { id: atLimitId },
+      data: { createdAt, expiresAt: now },
+    });
+    await db.poll.update({
+      where: { id: beforeLimitId },
+      data: { createdAt, expiresAt: new Date(now.getTime() + 1) },
+    });
+
+    expect(await deleteExpiredData(now)).toMatchObject({ deletedPolls: 1 });
+    expect(await db.poll.findUnique({ where: { id: atLimitId } })).toBeNull();
+    expect(
+      await db.poll.findUnique({ where: { id: beforeLimitId } }),
+    ).not.toBeNull();
   });
 });
