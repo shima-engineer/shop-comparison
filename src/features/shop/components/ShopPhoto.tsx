@@ -6,7 +6,7 @@ type Props = {
 export function ShopPhoto({ name, photoUrl }: Props) {
   if (!photoUrl) {
     return (
-      <div className="flex size-21 shrink-0 items-center justify-center rounded bg-muted text-xs text-muted-foreground">
+      <div className="flex size-21 shrink-0 items-center justify-center rounded border text-xs text-muted-foreground">
         写真なし
       </div>
     );

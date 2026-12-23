@@ -74,7 +74,11 @@ export function AdminUrlSection({ pollId, title }: Props) {
           このURLを知っている人は締切・決定ができます。グループには送らないでください。
         </p>
         {state.status === "loading" ? (
-          <Skeleton className="h-9 w-full" aria-label="幹事用URLを読み込み中" />
+          <Skeleton
+            role="status"
+            className="h-9 w-full"
+            aria-label="幹事用URLを読み込み中"
+          />
         ) : null}
         {state.status === "error" ? (
           <ErrorMessage message={state.message} onRetry={retry} />

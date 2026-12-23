@@ -43,7 +43,7 @@ export function AdminScreen({ adminToken, poll }: Props) {
       <div className="space-y-6">
         <p
           role="note"
-          className="rounded-md bg-destructive/10 p-2 text-center text-sm font-bold text-destructive"
+          className="rounded-md border border-destructive p-2 text-center text-sm font-bold text-destructive"
         >
           幹事用ページ（他の人に送らないでください）
         </p>
