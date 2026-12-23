@@ -1,6 +1,7 @@
 # 飲食店検索・比較・投票サービス 基本設計書
 
 - ステータス: **承認済み（2026-12-01 基本設計完了）**
+- 変更履歴: 2026-12-23 13.1 プレビュー環境を Vercel Preview から Render（レビュー用）に変更（ユーザー承認 #22）
 - 前提文書（いずれも承認済み）: [requirements.md](./requirements.md) / [specifications.md](./specifications.md) / [screen-design.md](./screen-design.md) / [wireframes/](./wireframes/) / [tech-stack.md](./tech-stack.md) / [README（ログイン不要の仕組み）](../README.md)
 - 既存文書と重複する内容は参照先のみ記載する。
 - 凡例: ✅ 決定 / 🟡 提案（未合意） / ❓ 未決定 / ⚠ 設計上の制約
@@ -464,7 +465,7 @@ sequenceDiagram
 |---|---|---|---|
 | ローカル | `pnpm dev` | Docker PostgreSQL | 固定データ（必要時のみ実API） |
 | CI | GitHub Actions | PostgreSQLサービスコンテナ | 固定データ |
-| プレビュー | Vercel Preview（PRごと） | Neonの開発用ブランチ（全プレビューで共用） | 実API |
+| プレビュー | Render（レビュー用。確認するPRのブランチに切り替えてデプロイ。Cronは動かない） | Neonの開発用ブランチ（`preview`） | 固定データ |
 | 本番 | Vercel Production（mainブランチ） | Neonの本番ブランチ | 実API |
 
 ### 13.2 環境変数（値はVercel・`.env.local`・GitHub Secretsにのみ保存）
