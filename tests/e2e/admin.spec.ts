@@ -209,3 +209,31 @@ test("AC7-6・AC7-7 幹事が締め切ると参加者は投票できず、再開
   );
   await after.close();
 });
+
+test("SP4 作成した端末のトップに「最近作った投票」が表示され、管理画面を開ける。他の端末には表示されない", async ({
+  page,
+  browser,
+}) => {
+  const { adminUrl } = await createPoll(page);
+
+  await page.goto("/");
+  const recent = page.getByRole("region", { name: "最近作った投票" });
+  const link = recent.getByRole("link", { name: /12\/5 同期ごはん/ });
+  await expect(link).toContainText("受付中");
+  await link.click();
+  await expect(page).toHaveURL(adminUrl);
+  await expect(
+    page.getByText("幹事用ページ（他の人に送らないでください）"),
+  ).toBeVisible();
+
+  const other = await browser.newContext();
+  const otherPage = await other.newPage();
+  await otherPage.goto("/");
+  await expect(
+    otherPage.getByRole("heading", { name: "お店を探す" }),
+  ).toBeAttached();
+  await expect(
+    otherPage.getByRole("region", { name: "最近作った投票" }),
+  ).toHaveCount(0);
+  await other.close();
+});

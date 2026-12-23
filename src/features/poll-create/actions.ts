@@ -80,7 +80,7 @@ export async function createPoll(
       ipHash,
       now,
     });
-    await rememberAdminToken(adminToken);
+    await rememberAdminToken(adminToken, now);
     return { ok: true, data: { pollId } };
   } catch (error) {
     if (error instanceof HotpepperError) {

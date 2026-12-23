@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { CandidateBar } from "@/features/candidates/components/CandidateBar";
 import { CandidateToggle } from "@/features/candidates/components/CandidateToggle";
+import { RecentPollsLoader } from "@/features/poll-create/components/RecentPollsLoader";
 import { SearchFormLoader } from "@/features/search/components/SearchFormLoader";
 import { SearchFormSkeleton } from "@/features/search/components/SearchFormSkeleton";
 
@@ -13,6 +14,10 @@ export default function HomePage() {
       <p className="text-sm">
         条件を選んで候補を選ぶだけで、LINEで送れる投票ページが作れます
       </p>
+      {/* Cookie を読むためリクエスト時に描画する。補助的な一覧なので読み込み中は何も出さない */}
+      <Suspense fallback={null}>
+        <RecentPollsLoader />
+      </Suspense>
       <Suspense fallback={<SearchFormSkeleton />}>
         <SearchFormLoader cardAction={CandidateToggle} />
       </Suspense>

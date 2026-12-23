@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { getDb } from "../db";
+import { findRecentPolls } from "../polls/findRecentPolls";
 import { hashToken } from "./tokens";
 
 // 作成した投票の管理トークンを、この端末のHttpOnly Cookieに保存する（SP4・tech-stack.md T3）。
@@ -29,10 +30,29 @@ export function addAdminToken(tokens: string[], token: string): string[] {
   );
 }
 
-export async function rememberAdminToken(token: string): Promise<void> {
+// この端末のCookieにある管理トークン（古い順）
+export async function readAdminTokens(): Promise<string[]> {
   const cookieStore = await cookies();
+  return parseAdminTokens(cookieStore.get(ADMIN_TOKENS_COOKIE)?.value);
+}
+
+// 期限切れ・削除済みの投票ページのトークンは、ここで Cookie から除く。
+// 画面の描画中は Cookie を書き換えられないため、Cookie を書く作成時にまとめて行う（ユーザー承認 #21）
+export async function rememberAdminToken(
+  token: string,
+  now: Date,
+): Promise<void> {
+  const cookieStore = await cookies();
+  const currentTokens = parseAdminTokens(
+    cookieStore.get(ADMIN_TOKENS_COOKIE)?.value,
+  );
+  const validHashes = new Set(
+    (await findRecentPolls(currentTokens.map(hashToken), now)).map(
+      (poll) => poll.adminTokenHash,
+    ),
+  );
   const tokens = addAdminToken(
-    parseAdminTokens(cookieStore.get(ADMIN_TOKENS_COOKIE)?.value),
+    currentTokens.filter((current) => validHashes.has(hashToken(current))),
     token,
   );
   cookieStore.set(ADMIN_TOKENS_COOKIE, tokens.join(SEPARATOR), {
