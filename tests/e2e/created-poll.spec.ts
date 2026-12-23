@@ -87,3 +87,21 @@ test("作成後、候補の選択は破棄されている", async ({ page }) => 
   await page.goto("/");
   await expect(page.getByText("候補 0/5店")).toBeVisible();
 });
+
+test("SP9 トップ・参加者用URL・管理URLのLINEプレビューにサービス共通画像を使う", async ({
+  page,
+}) => {
+  await createPoll(page);
+  const pollUrl = page.url();
+  const adminUrl = await page
+    .getByLabel("幹事用URL", { exact: true })
+    .inputValue();
+
+  for (const url of ["/", pollUrl, adminUrl]) {
+    await page.goto(url);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /\/opengraph-image\.png/,
+    );
+  }
+});

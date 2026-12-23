@@ -9,7 +9,12 @@ type Props = {
 // 店舗カードの取得中に出すカード型の仮表示（SP9）
 export function ShopCardSkeleton({ label, count = 3 }: Props) {
   return (
-    <div className="space-y-3" aria-busy="true" aria-label={label}>
+    <div
+      role="status"
+      className="space-y-3"
+      aria-busy="true"
+      aria-label={label}
+    >
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="flex gap-3 rounded-lg border p-3">
           <Skeleton className="size-21 shrink-0" />

@@ -7,10 +7,11 @@ import { CreatedPollScreen } from "@/features/poll-create/components/CreatedPoll
 import { VoteScreen } from "@/features/vote/components/VoteScreen";
 import { getOwnAnswer } from "@/features/vote/queries";
 
+const OG_IMAGES = [{ url: "/opengraph-image.png", width: 1200, height: 630 }];
+
 const NO_INDEX = { index: false, follow: false };
 
 // LINEのプレビュー用（SP9）。店舗写真・店舗情報は使わない
-// TODO(#24) サービス共通画像を設定する
 export async function generateMetadata({
   params,
 }: PageProps<"/p/[pollId]">): Promise<Metadata> {
@@ -23,7 +24,8 @@ export async function generateMetadata({
   return {
     title,
     description,
-    openGraph: { title, description },
+    // 子のページで openGraph を指定すると共通画像が引き継がれないため、サービス共通画像（src/app/opengraph-image.png）を明示する（SP9）
+    openGraph: { title, description, images: OG_IMAGES },
     robots: NO_INDEX,
   };
 }
