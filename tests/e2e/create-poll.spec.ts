@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// 作成回数の制限（同じ送信元から1時間に20件）をテストファイルごとに分ける。198.51.100.0/24 は文書用に予約されたアドレス
+test.use({ extraHTTPHeaders: { "x-forwarded-for": "198.51.100.3" } });
+
 test("候補を2店選んで投票ページを作ると、参加者用URLへ移動し、管理トークンはHttpOnly Cookieに保存される", async ({
   page,
   context,
