@@ -1,5 +1,8 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
+// 作成回数の制限（同じ送信元から1時間に20件）をテストファイルごとに分ける。198.51.100.0/24 は文書用に予約されたアドレス
+test.use({ extraHTTPHeaders: { "x-forwarded-for": "198.51.100.2" } });
+
 // 固定データ（src/server/hotpepper/mockData.ts）の架空店舗で投票ページを作り、参加者用URLと管理URLを返す
 async function createPoll(page: Page) {
   await page.goto("/");

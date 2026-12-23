@@ -46,3 +46,43 @@ jobs:
       - run: pnpm test
       - run: pnpm test:integration
       - run: pnpm build
+
+  # mainへのPR時のみ、画面の流れをスマホ表示で確認する（architecture.md 12章）
+  e2e:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # E2E用（本番・プレビューのNeonは使わない）
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shop
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shop
+      # 架空店舗の固定データを使い、本番のAPIキーは使わない
+      HOTPEPPER_MODE: mock
+      # CI専用のテスト値（本番の秘密値ではない）
+      CRON_SECRET: e2e-test-cron-secret-000000000000000000
+      IP_HASH_SECRET: e2e-test-ip-hash-secret-0000000000000000
+      APP_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:deploy
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
